@@ -175,15 +175,17 @@ input:focus, select:focus, textarea:focus { border-color: #ec4899 !important; ou
       </div>
       <div id="listaCortes" class="space-y-3"></div>
       <div class="mt-4 p-4 bg-dark-700 rounded-lg">
-        <p class="text-sm text-gray-400 mb-2">📊 Optimización de tela:</p>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-          <div><span class="text-gray-500 block">Metros base:</span><p class="font-bold text-white" id="metrosBase">0 m</p></div>
-          <div><span class="text-gray-500 block">Con merma:</span><p class="font-bold text-yellow-400" id="metrosConMerma">0 m</p></div>
-          <div><span class="text-gray-500 block">Costo tela:</span><p class="font-bold text-green-400" id="costoTelaTotal">$0</p></div>
-          <div><span class="text-gray-500 block">Total piezas:</span><p class="font-bold text-blue-400" id="totalPiezas">0</p></div>
-        </div>
-      </div>
-    </div>
+  <p class="text-sm text-gray-400 mb-2">📊 Optimización de tela:</p>
+  <div id="optimizacionVacia" class="text-center py-4 text-gray-500 italic">
+    Agregá cortes para ver los cálculos de tela
+  </div>
+  <div id="optimizacionDatos" class="hidden grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+    <div><span class="text-gray-500 block">Metros base:</span><p class="font-bold text-white" id="metrosBase">0 m</p></div>
+    <div><span class="text-gray-500 block">Con merma:</span><p class="font-bold text-yellow-400" id="metrosConMerma">0 m</p></div>
+    <div><span class="text-gray-500 block">Costo tela:</span><p class="font-bold text-green-400" id="costoTelaTotal">$0</p></div>
+    <div><span class="text-gray-500 block">Total piezas:</span><p class="font-bold text-blue-400" id="totalPiezas">0</p></div>
+  </div>
+</div>
 
     <div class="card p-6 mb-6">
       <div class="flex items-center justify-between mb-4 card-header">
@@ -544,6 +546,17 @@ function renderCortes() {
 }
 
 function calcular() {
+  // Mostrar/ocultar sección de optimización
+const optimizacionVacia = document.getElementById('optimizacionVacia');
+const optimizacionDatos = document.getElementById('optimizacionDatos');
+
+if (cortes.length === 0) {
+  optimizacionVacia.classList.remove('hidden');
+  optimizacionDatos.classList.add('hidden');
+} else {
+  optimizacionVacia.classList.add('hidden');
+  optimizacionDatos.classList.remove('hidden');
+}
   const vH = +document.getElementById('valorHora').value || 0;
   const mMin = +document.getElementById('margenMinorista').value || 0;
   const mMay = +document.getElementById('margenMayorista').value || 0;
