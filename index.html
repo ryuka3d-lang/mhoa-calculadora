@@ -557,12 +557,19 @@ function calcular() {
   let detalleHtml = '';
   
   cortes.forEach(corte => {
+    // Validar que largo y ancho sean mayores a 0
+    if (!corte.largo || corte.largo <= 0 || !corte.ancho || corte.ancho <= 0) return;
+    
     const cortesAncho = Math.floor(anchoTela / corte.ancho);
     if (cortesAncho === 0) {
       detalleHtml += `<div class="flex justify-between text-red-400"><span class="text-gray-400">${corte.nombre || 'Corte'} ${corte.largo}x${corte.ancho}:</span><span>⚠️ No entra en el ancho</span></div>`;
       return;
     }
     const cortesLargo = Math.floor(100 / corte.largo);
+    if (cortesLargo === 0) {
+      detalleHtml += `<div class="flex justify-between text-red-400"><span class="text-gray-400">${corte.nombre || 'Corte'} ${corte.largo}x${corte.ancho}:</span><span>⚠️ Largo mayor a 100cm</span></div>`;
+      return;
+    }
     const cortesPorMetro = cortesAncho * cortesLargo;
     const metrosNecesarios = Math.ceil(corte.cantidad / cortesPorMetro);
     metrosBase += metrosNecesarios;
@@ -589,7 +596,7 @@ function calcular() {
   
   const costoTotal = costoTela + costoInsumos + costoMO;
   
-  // PRECIOS POR UNIDAD Y TOTAL
+  // PRECIOS POR UNIDAD Y TOTAL (con validación de totalPiezas > 0)
   const precioMinoristaTotal = costoTotal * (1 + mMin / 100);
   const precioMayoristaTotal = costoTotal * (1 + mMay / 100);
   const precioMinoristaUnidad = totalPiezas > 0 ? precioMinoristaTotal / totalPiezas : 0;
@@ -601,12 +608,11 @@ function calcular() {
   document.getElementById('metrosConMerma').textContent = metrosConMerma.toFixed(2) + ' m';
   document.getElementById('costoTelaTotal').textContent = fmt(costoTela);
   document.getElementById('totalPiezas').textContent = totalPiezas;
-  document.getElementById('necesarioDisplay').textContent = metrosConMerma.toFixed(2) + ' m';
+  document.getElementById('necesarioDisplay').textContent = (metrosConMerma > 0 ? metrosConMerma.toFixed(2) : '0') + ' m';
   document.getElementById('resTela').textContent = fmt(costoTela);
   document.getElementById('resMO').textContent = fmt(costoMO);
   document.getElementById('costoTotal').textContent = fmt(costoTotal);
   
-  // Mostrar precios por unidad y total
   document.getElementById('precioMinoristaUnidad').textContent = fmt(precioMinoristaUnidad);
   document.getElementById('precioMinoristaTotal').textContent = fmt(precioMinoristaTotal);
   document.getElementById('totalUnidadesMin').textContent = totalPiezas;
