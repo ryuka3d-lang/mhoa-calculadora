@@ -526,14 +526,18 @@ function renderCortes() {
   const c = document.getElementById('listaCortes');
   c.innerHTML = cortes.length === 0 ? '<p class="text-gray-500 text-sm italic">Sin cortes. Agregá el primero.</p>' :
     cortes.map((corte, i) => `<div class="bg-dark-700 p-3 rounded-lg border border-dark-600">
-      <div class="grid grid-cols-2 md:grid-cols-6 gap-2 items-end">
+      <div class="grid grid-cols-2 md:grid-cols-7 gap-2 items-end">
         <div class="col-span-2"><label class="block text-xs text-gray-400 mb-1">Nombre</label><input type="text" value="${corte.nombre}" onchange="cambiarCorte(${i},'nombre',this.value)" class="w-full p-2 rounded text-sm" placeholder="Ej: Almohadón 30x30"></div>
         <div><label class="block text-xs text-gray-400 mb-1">Largo (cm)</label><input type="number" value="${corte.largo}" onchange="cambiarCorte(${i},'largo',this.value)" class="w-full p-2 rounded text-sm"></div>
         <div><label class="block text-xs text-gray-400 mb-1">Ancho (cm)</label><input type="number" value="${corte.ancho}" onchange="cambiarCorte(${i},'ancho',this.value)" class="w-full p-2 rounded text-sm"></div>
         <div><label class="block text-xs text-gray-400 mb-1">Cantidad</label><input type="number" value="${corte.cantidad}" onchange="cambiarCorte(${i},'cantidad',this.value)" class="w-full p-2 rounded text-sm" min="1"></div>
         <div><label class="block text-xs text-gray-400 mb-1">Tiempo (min)</label><input type="number" value="${corte.tiempo}" onchange="cambiarCorte(${i},'tiempo',this.value)" class="w-full p-2 rounded text-sm"></div>
+        <div><label class="block text-xs text-gray-400 mb-1">💰 Precio c/u</label><input type="number" value="${corte.precioUnitario || ''}" onchange="cambiarCorte(${i},'precioUnitario',this.value)" class="w-full p-2 rounded text-sm border-yellow-700" placeholder="Auto"></div>
       </div>
-      <button onclick="eliminarCorte(${i})" class="text-red-400 text-xs mt-2">🗑️ Eliminar</button>
+      <div class="flex items-center justify-between mt-2">
+        <p class="text-xs text-gray-500">💡 Si dejás vacío se calcula solo. Si ponés precio, se usa ese.</p>
+        <button onclick="eliminarCorte(${i})" class="text-red-400 text-xs">🗑️ Eliminar</button>
+      </div>
     </div>`).join('');
 }
 
@@ -550,6 +554,9 @@ function calcular() {
   let totalPiezas = 0;
   let tiempoTotal = 0;
   let detalleHtml = '';
+  let costoTelaCalculado = 0;
+  let precioVentaTotal = 0;
+  let hayPreciosManuales = false;
   
   cortes.forEach(corte => {
     const cortesAncho = Math.floor(anchoTela / corte.ancho);
@@ -563,12 +570,38 @@ function calcular() {
     metrosBase += metrosNecesarios;
     totalPiezas += corte.cantidad;
     tiempoTotal += corte.cantidad * corte.tiempo;
-    detalleHtml += `<div class="flex justify-between"><span class="text-gray-400">${corte.nombre || 'Corte'} ${corte.largo}x${corte.ancho} x${corte.cantidad}:</span><span class="font-medium">${metrosNecesarios}m (${cortesPorMetro} cortes/m)</span></div>`;
+    
+    // Costo de tela para este corte
+    const costoTelaCorte = metrosNecesarios * precioTela;
+    costoTelaCalculado += costoTelaCorte;
+    
+    // Calcular precio por unidad
+    let precioUnitario;
+    let modoPrecio;
+    if (corte.precioUnitario && corte.precioUnitario > 0) {
+      precioUnitario = corte.precioUnitario;
+      modoPrecio = 'manual';
+      hayPreciosManuales = true;
+    } else {
+      // Cálculo automático: costo tela + insumos + MO, dividido entre piezas
+      const costoMOPorPieza = (corte.tiempo / 60) * vH;
+      const costoTelaPorPieza = costoTelaCorte / corte.cantidad;
+      precioUnitario = costoTelaPorPieza + costoMOPorPieza;
+      modoPrecio = 'auto';
+    }
+    
+    const subtotal = precioUnitario * corte.cantidad;
+    precioVentaTotal += subtotal;
+    
+    detalleHtml += `<div class="flex justify-between text-sm">
+      <span class="text-gray-400">${corte.nombre || 'Corte'} ${corte.largo}x${corte.ancho} x${corte.cantidad}:</span>
+      <span class="font-medium">${fmt(precioUnitario)} c/u ${modoPrecio === 'manual' ? '⭐' : ''} (${metrosNecesarios}m · ${cortesPorMetro} cortes/m)</span>
+    </div>`;
   });
   
-  // Aplicar merma
+  // Aplicar merma solo al costo de tela
   const metrosConMerma = metrosBase * (1 + merma / 100);
-  const costoTela = metrosConMerma * precioTela;
+  const costoTelaFinal = metrosConMerma * precioTela;
   const costoMO = (tiempoTotal / 60) * vH;
   
   // Insumos adicionales
@@ -584,22 +617,42 @@ function calcular() {
   });
   document.getElementById('resInsumos').innerHTML = htmlInsumos;
   
-  const costoTotal = costoTela + costoInsumos + costoMO;
-  const pMin = costoTotal * (1 + mMin / 100);
-  const pMay = costoTotal * (1 + mMay / 100);
+  // Costo total (siempre calculado)
+  const costoTotal = costoTelaFinal + costoInsumos + costoMO;
   
-  calc = { costoTotal, precioMinorista: pMin, precioMayorista: pMay, metrosBase, metrosConMerma, tiempoTotal, detalleHtml };
+  // Precio de venta: si hay precios manuales, usarlos; si no, aplicar margen al costo
+  let precioVentaFinal;
+  if (hayPreciosManuales) {
+    precioVentaFinal = precioVentaTotal;
+  } else {
+    precioVentaFinal = costoTotal * (1 + mMin / 100);
+  }
+  
+  // Calcular también precio mayorista (80% del minorista si hay manuales)
+  const precioMayoristaFinal = hayPreciosManuales ? precioVentaTotal * 0.8 : costoTotal * (1 + mMay / 100);
+  
+  calc = { 
+    costoTotal, 
+    precioMinorista: precioVentaFinal, 
+    precioMayorista: precioMayoristaFinal, 
+    metrosBase, 
+    metrosConMerma, 
+    tiempoTotal, 
+    detalleHtml,
+    hayPreciosManuales,
+    precioPorUnidad: hayPreciosManuales ? precioVentaFinal / totalPiezas : 0
+  };
   
   document.getElementById('metrosBase').textContent = metrosBase.toFixed(2) + ' m';
   document.getElementById('metrosConMerma').textContent = metrosConMerma.toFixed(2) + ' m';
-  document.getElementById('costoTelaTotal').textContent = fmt(costoTela);
+  document.getElementById('costoTelaTotal').textContent = fmt(costoTelaFinal);
   document.getElementById('totalPiezas').textContent = totalPiezas;
   document.getElementById('necesarioDisplay').textContent = metrosConMerma.toFixed(2) + ' m';
-  document.getElementById('resTela').textContent = fmt(costoTela);
+  document.getElementById('resTela').textContent = fmt(costoTelaFinal);
   document.getElementById('resMO').textContent = fmt(costoMO);
   document.getElementById('costoTotal').textContent = fmt(costoTotal);
-  document.getElementById('precioMinorista').textContent = fmt(pMin);
-  document.getElementById('precioMayorista').textContent = fmt(pMay);
+  document.getElementById('precioMinorista').textContent = fmt(precioVentaFinal);
+  document.getElementById('precioMayorista').textContent = fmt(precioMayoristaFinal);
   
   // Alerta de stock
   const telaId = document.getElementById('telaSeleccionada').value;
