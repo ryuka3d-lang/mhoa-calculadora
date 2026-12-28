@@ -6,7 +6,6 @@
 <title>Mhoa Calculadora - Costura & Decoración</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 body { font-family: 'Segoe UI', sans-serif; }
 .tab-active { background:linear-gradient(135deg,#ec4899,#a855f7); color:white; }
@@ -21,10 +20,9 @@ body { font-family: 'Segoe UI', sans-serif; }
       <img src="logo.png" alt="Mhoa" class="h-16 w-auto object-contain" onerror="this.style.display='none'">
       <h1 class="text-3xl font-bold text-gray-700">Calculadora de Costos</h1>
     </div>
-    <p class="text-purple-600 font-medium">Costura & Decoración · <span id="estadoNube" class="text-gray-400 text-xs">conectando...</span></p>
+    <p class="text-purple-600 font-medium">Costura & Decoración · <span class="text-green-600 text-xs font-semibold">modo local</span></p>
   </header>
 
-  <!-- NAVEGACIÓN -->
   <nav class="flex flex-wrap gap-2 mb-6 justify-center">
     <button class="tab-btn tab-active px-4 py-2 rounded-xl font-semibold text-sm" data-tab="cotizar">✂️ Cotizar</button>
     <button class="tab-btn bg-white text-gray-600 px-4 py-2 rounded-xl font-semibold text-sm" data-tab="productos">📦 Productos</button>
@@ -33,7 +31,7 @@ body { font-family: 'Segoe UI', sans-serif; }
     <button class="tab-btn bg-white text-gray-600 px-4 py-2 rounded-xl font-semibold text-sm" data-tab="finanzas">💰 Finanzas</button>
   </nav>
 
-  <!-- ============ TAB COTIZAR ============ -->
+  <!-- TAB COTIZAR -->
   <div id="tab-cotizar" class="tab-content">
     <div class="mb-6 bg-white p-6 rounded-2xl shadow-lg border border-cyan-100">
       <div class="flex items-center justify-between mb-3 border-b pb-2">
@@ -101,21 +99,21 @@ body { font-family: 'Segoe UI', sans-serif; }
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
         <button onclick="copiarWhatsApp()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl">📱 Copiar WhatsApp</button>
-        <button onclick="guardarProductoNube()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl">💾 Guardar Producto</button>
+        <button onclick="guardarProductoLocal()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl">💾 Guardar Producto</button>
         <button onclick="crearPresupuestoRapido()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 rounded-xl">📋 Crear Presupuesto</button>
       </div>
     </div>
   </div>
 
-  <!-- ============ TAB PRODUCTOS ============ -->
+  <!-- TAB PRODUCTOS -->
   <div id="tab-productos" class="tab-content hidden">
     <div class="bg-white p-6 rounded-2xl shadow-lg border border-green-100">
       <h2 class="text-xl font-bold text-green-800 mb-4 border-b pb-2">📦 Productos Guardados</h2>
-      <div id="listaProductosNube" class="space-y-2"></div>
+      <div id="listaProductos" class="space-y-2"></div>
     </div>
   </div>
 
-  <!-- ============ TAB CLIENTES ============ -->
+  <!-- TAB CLIENTES -->
   <div id="tab-clientes" class="tab-content hidden">
     <div class="bg-white p-6 rounded-2xl shadow-lg border border-blue-100">
       <div class="flex items-center justify-between mb-4 border-b pb-2">
@@ -126,7 +124,7 @@ body { font-family: 'Segoe UI', sans-serif; }
     </div>
   </div>
 
-  <!-- ============ TAB PRESUPUESTOS ============ -->
+  <!-- TAB PRESUPUESTOS -->
   <div id="tab-presupuestos" class="tab-content hidden">
     <div class="bg-white p-6 rounded-2xl shadow-lg border border-amber-100">
       <div class="flex items-center justify-between mb-4 border-b pb-2">
@@ -137,7 +135,7 @@ body { font-family: 'Segoe UI', sans-serif; }
     </div>
   </div>
 
-  <!-- ============ TAB FINANZAS ============ -->
+  <!-- TAB FINANZAS -->
   <div id="tab-finanzas" class="tab-content hidden">
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
       <div class="bg-white p-6 rounded-2xl shadow-lg border border-green-200"><p class="text-sm text-gray-600">Ventas totales</p><p class="text-3xl font-bold text-green-700" id="finVentas">$0</p></div>
@@ -154,211 +152,287 @@ body { font-family: 'Segoe UI', sans-serif; }
 </div>
 
 <script>
-const SUPABASE_URL='https://iumxiqagqfqylzkahpfr.supabase.co';
-const SUPABASE_KEY='sb_publishable_E9s_fz9o8Tgl20LKkhBOmA_jcV7Dzs5';
-const sb=Supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const fmt=n=>'$'+Math.round(n||0).toLocaleString('es-AR');
+const fmt = n => '$' + Math.round(n || 0).toLocaleString('es-AR');
 
-let materiales=[],productos=[],clientes=[],presupuestos=[],ventas=[],usos=[];
+let materiales = JSON.parse(localStorage.getItem('mhoa-materiales') || '[]');
+let productos = JSON.parse(localStorage.getItem('mhoa-productos') || '[]');
+let clientes = JSON.parse(localStorage.getItem('mhoa-clientes') || '[]');
+let presupuestos = JSON.parse(localStorage.getItem('mhoa-presupuestos') || '[]');
+let ventas = JSON.parse(localStorage.getItem('mhoa-ventas') || '[]');
+let usos = [];
 
-// ===== NAVEGACIÓN =====
-document.querySelectorAll('.tab-btn').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('tab-active'));
-  document.querySelectorAll('.tab-content').forEach(x=>x.classList.add('hidden'));
-  b.classList.add('tab-active');
-  document.getElementById('tab-'+b.dataset.tab).classList.remove('hidden');
-  if(b.dataset.tab==='finanzas')renderFinanzas();
+// NAVEGACIÓN
+document.querySelectorAll('.tab-btn').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('tab-active'));
+    document.querySelectorAll('.tab-content').forEach(x => x.classList.add('hidden'));
+    b.classList.add('tab-active');
+    document.getElementById('tab-' + b.dataset.tab).classList.remove('hidden');
+    if (b.dataset.tab === 'finanzas') renderFinanzas();
+  };
 });
 
-// ===== CARGA DESDE NUBE =====
-async function loadAll(){
-  try{
-    const [m,p,c,pr,v]=await Promise.all([
-      sb.from('materiales').select('*').order('creado_en'),
-      sb.from('productos').select('*').order('creado_en'),
-      sb.from('clientes').select('*').order('creado_en'),
-      sb.from('presupuestos').select('*').order('creado_en'),
-      sb.from('ventas').select('*').order('fecha')
-    ]);
-    materiales=m.data||[];productos=p.data||[];clientes=c.data||[];presupuestos=pr.data||[];ventas=v.data||[];
-    // migrar materiales locales si la tabla está vacía
-    if(materiales.length===0){
-      const loc=JSON.parse(localStorage.getItem('mhoa-materiales')||'[]');
-      for(const x of loc){await sb.from('materiales').insert({nombre:x.nombre,precio:x.precio,unidad:x.unidad});}
-      if(loc.length){const r=await sb.from('materiales').select('*').order('creado_en');materiales=r.data||[];}
-    }
-    document.getElementById('estadoNube').textContent='☁️ conectado a la nube';
-    document.getElementById('estadoNube').className='text-green-600 text-xs font-semibold';
-    renderMateriales();renderProductos();renderClientes();renderPresupuestos();renderUsos();calcular();
-  }catch(e){
-    document.getElementById('estadoNube').textContent='⚠️ sin conexión (modo local)';
-    console.error(e);
-  }
+// MATERIALES
+function nuevoMaterial() {
+  materiales.push({ id: Date.now().toString(), nombre: 'Nuevo insumo', precio: 0, unidad: 'unidades' });
+  localStorage.setItem('mhoa-materiales', JSON.stringify(materiales));
+  renderMateriales();
+}
+function cambiarMaterial(id, campo, val) {
+  const m = materiales.find(x => x.id === id);
+  if (m) { m[campo] = campo === 'precio' ? Number(val) : val; localStorage.setItem('mhoa-materiales', JSON.stringify(materiales)); renderUsos(); calcular(); }
+}
+function eliminarMaterial(id) {
+  materiales = materiales.filter(x => x.id !== id);
+  localStorage.setItem('mhoa-materiales', JSON.stringify(materiales));
+  renderMateriales(); renderUsos(); calcular();
+}
+function renderMateriales() {
+  const c = document.getElementById('listaMateriales');
+  c.innerHTML = materiales.length === 0 ? '<p class="text-gray-400 text-sm italic">Sin insumos. Agregá el primero.</p>' :
+    materiales.map(x => `<div class="flex gap-2 items-center bg-gray-50 p-2 rounded">
+      <input type="text" value="${x.nombre}" onchange="cambiarMaterial('${x.id}','nombre',this.value)" class="flex-1 p-1 border rounded text-sm">
+      <input type="number" value="${x.precio}" onchange="cambiarMaterial('${x.id}','precio',this.value)" class="w-24 p-1 border rounded text-sm">
+      <select onchange="cambiarMaterial('${x.id}','unidad',this.value)" class="w-28 p-1 border rounded text-sm bg-white">
+        ${['unidades','ml','cajas','metros'].map(u => `<option value="${u}" ${x.unidad===u?'selected':''}>${u}</option>`).join('')}
+      </select><button onclick="eliminarMaterial('${x.id}')" class="text-red-500">🗑️</button></div>`).join('');
 }
 
-// ===== MATERIALES =====
-async function nuevoMaterial(){
-  const r=await sb.from('materiales').insert({nombre:'Nuevo insumo',precio:0,unidad:'unidades'}).select();
-  if(r.data)materiales.push(r.data[0]);renderMateriales();
-}
-async function cambiarMaterial(id,campo,val){
-  const patch=campo==='precio'?{precio:Number(val)}:{[campo]:val};
-  await sb.from('materiales').update(patch).eq('id',id);
-  const m=materiales.find(x=>x.id===id);if(m)m[campo]=patch[campo];renderUsos();calcular();
-}
-async function eliminarMaterial(id){
-  await sb.from('materiales').delete().eq('id',id);
-  materiales=materiales.filter(x=>x.id!==id);renderMateriales();renderUsos();calcular();
-}
-function renderMateriales(){
-  const c=document.getElementById('listaMateriales');
-  c.innerHTML=materiales.length===0?'<p class="text-gray-400 text-sm italic">Sin insumos. Agregá el primero.</p>':
-  materiales.map(x=>`<div class="flex gap-2 items-center bg-gray-50 p-2 rounded">
-    <input type="text" value="${x.nombre}" onchange="cambiarMaterial('${x.id}','nombre',this.value)" class="flex-1 p-1 border rounded text-sm">
-    <input type="number" value="${x.precio}" onchange="cambiarMaterial('${x.id}','precio',this.value)" class="w-24 p-1 border rounded text-sm">
-    <select onchange="cambiarMaterial('${x.id}','unidad',this.value)" class="w-28 p-1 border rounded text-sm bg-white">
-      ${['unidades','ml','cajas','metros'].map(u=>`<option value="${u}" ${x.unidad===u?'selected':''}>${u}</option>`).join('')}
-    </select><button onclick="eliminarMaterial('${x.id}')" class="text-red-500">🗑️</button></div>`).join('');
+// USOS
+function agregarUso() { usos.push({ materialId: '', cantidad: 1 }); renderUsos(); calcular(); }
+function cambiarUso(i, campo, val) { usos[i][campo] = campo === 'cantidad' ? Number(val) : val; calcular(); }
+function eliminarUso(i) { usos.splice(i, 1); renderUsos(); calcular(); }
+function renderUsos() {
+  const c = document.getElementById('listaUsos');
+  c.innerHTML = usos.length === 0 ? '<p class="text-gray-400 text-xs italic">Sin insumos asignados.</p>' :
+    usos.map((u, i) => `<div class="flex gap-2 items-center bg-white p-1 rounded border">
+      <select onchange="cambiarUso(${i},'materialId',this.value)" class="flex-1 p-1 border rounded text-sm bg-white">
+        <option value="">Elegir...</option>${materiales.map(m => `<option value="${m.id}" ${u.materialId===m.id?'selected':''}>${m.nombre} (${fmt(m.precio)})</option>`).join('')}
+      </select><input type="number" value="${u.cantidad}" onchange="cambiarUso(${i},'cantidad',this.value)" class="w-16 p-1 border rounded text-sm" min="0">
+      <button onclick="eliminarUso(${i})" class="text-red-500">🗑️</button></div>`).join('');
 }
 
-// ===== USOS =====
-function agregarUso(){usos.push({materialId:'',cantidad:1});renderUsos();calcular();}
-function cambiarUso(i,campo,val){usos[i][campo]=campo==='cantidad'?Number(val):val;calcular();}
-function eliminarUso(i){usos.splice(i,1);renderUsos();calcular();}
-function renderUsos(){
-  const c=document.getElementById('listaUsos');
-  c.innerHTML=usos.length===0?'<p class="text-gray-400 text-xs italic">Sin insumos asignados.</p>':
-  usos.map((u,i)=>`<div class="flex gap-2 items-center bg-white p-1 rounded border">
-    <select onchange="cambiarUso(${i},'materialId',this.value)" class="flex-1 p-1 border rounded text-sm bg-white">
-      <option value="">Elegir...</option>${materiales.map(m=>`<option value="${m.id}" ${u.materialId===m.id?'selected':''}>${m.nombre} (${fmt(m.precio)})</option>`).join('')}
-    </select><input type="number" value="${u.cantidad}" onchange="cambiarUso(${i},'cantidad',this.value)" class="w-16 p-1 border rounded text-sm" min="0">
-    <button onclick="eliminarUso(${i})" class="text-red-500">🗑️</button></div>`).join('');
+// CÁLCULO
+let calc = {};
+function calcular() {
+  const vH = +document.getElementById('valorHora').value || 0;
+  const mMin = +document.getElementById('margenMinorista').value || 0;
+  const mMay = +document.getElementById('margenMayorista').value || 0;
+  const aT = +document.getElementById('anchoTela').value || 0;
+  const pT = +document.getElementById('precioTela').value || 0;
+  const lC = +document.getElementById('largoCorte').value || 0;
+  const aC = +document.getElementById('anchoCorte').value || 0;
+  const tMin = +document.getElementById('tiempoMinutos').value || 0;
+  const cant = +document.getElementById('cantidad').value || 1;
+  
+  const cAncho = Math.floor(aT / aC);
+  const cLargo = Math.floor(100 / lC);
+  const cortes = cAncho * cLargo;
+  
+  let costoTela = 0;
+  if (cortes > 0) costoTela = pT / cortes;
+  else if (cAncho > 0 && lC > 100) costoTela = (lC / 100) * pT / cAncho;
+  
+  const costoMO = (tMin / 60) * vH;
+  let costoIns = 0, html = '';
+  usos.forEach(u => {
+    const m = materiales.find(x => x.id === u.materialId);
+    if (m) { const c = m.precio * u.cantidad; costoIns += c; html += `<div class="flex justify-between"><span class="text-gray-600">${u.cantidad} ${m.unidad} ${m.nombre}:</span><span class="font-medium">${fmt(c)}</span></div>`; }
+  });
+  document.getElementById('detalleMateriales').innerHTML = html;
+  
+  const total = costoTela + costoIns + costoMO;
+  const pMin = total * (1 + mMin / 100);
+  const pMay = total * (1 + mMay / 100);
+  calc = { costoTotal: total, precioMinorista: pMin, precioMayorista: pMay };
+  
+  document.getElementById('cortesPorMetro').textContent = cortes;
+  document.getElementById('costoTelaUnidad').textContent = fmt(costoTela);
+  document.getElementById('costoManoObra').textContent = fmt(costoMO);
+  document.getElementById('detalleTela').textContent = fmt(costoTela);
+  document.getElementById('detalleMO').textContent = fmt(costoMO);
+  document.getElementById('costoTotalUnidad').textContent = fmt(total);
+  document.getElementById('precioMinorista').textContent = fmt(pMin);
+  document.getElementById('precioMayorista').textContent = fmt(pMay);
+  document.getElementById('totalMinorista').textContent = `Total x${cant}: ${fmt(pMin * cant)}`;
+  document.getElementById('totalMayorista').textContent = `Total x${cant}: ${fmt(pMay * cant)}`;
 }
 
-// ===== CÁLCULO =====
-let calc={};
-function calcular(){
-  const vH=+valorHora.value||0,mMin=+margenMinorista.value||0,mMay=+margenMayorista.value||0;
-  const aT=+anchoTela.value||0,pT=+precioTela.value||0,lC=+largoCorte.value||0,aC=+anchoCorte.value||0;
-  const tMin=+tiempoMinutos.value||0,cant=+cantidad.value||1;
-  const cAncho=Math.floor(aT/aC),cLargo=Math.floor(100/lC),cortes=cAncho*cLargo;
-  let costoTela=0;
-  if(cortes>0)costoTela=pT/cortes;
-  else if(cAncho>0&&lC>100)costoTela=(lC/100)*pT/cAncho;
-  const costoMO=(tMin/60)*vH;
-  let costoIns=0,html='';
-  usos.forEach(u=>{const m=materiales.find(x=>x.id===u.materialId);if(m){const c=m.precio*u.cantidad;costoIns+=c;html+=`<div class="flex justify-between"><span class="text-gray-600">${u.cantidad} ${m.unidad} ${m.nombre}:</span><span class="font-medium">${fmt(c)}</span></div>`;}});
-  document.getElementById('detalleMateriales').innerHTML=html;
-  const total=costoTela+costoIns+costoMO,pMin=total*(1+mMin/100),pMay=total*(1+mMay/100);
-  calc={costoTotal:total,precioMinorista:pMin,precioMayorista:pMay};
-  cortesPorMetro.textContent=cortes;costoTelaUnidad.textContent=fmt(costoTela);costoManoObra.textContent=fmt(costoMO);
-  detalleTela.textContent=fmt(costoTela);detalleMO.textContent=fmt(costoMO);costoTotalUnidad.textContent=fmt(total);
-  precioMinorista.textContent=fmt(pMin);precioMayorista.textContent=fmt(pMay);
-  totalMinorista.textContent=`Total x${cant}: ${fmt(pMin*cant)}`;totalMayorista.textContent=`Total x${cant}: ${fmt(pMay*cant)}`;
+// GUARDAR PRODUCTO
+function guardarProductoLocal() {
+  const p = {
+    id: Date.now().toString(),
+    nombre: document.getElementById('nombreProducto').value,
+    ancho_tela: +document.getElementById('anchoTela').value,
+    precio_tela: +document.getElementById('precioTela').value,
+    largo_corte: +document.getElementById('largoCorte').value,
+    ancho_corte: +document.getElementById('anchoCorte').value,
+    tiempo_min: +document.getElementById('tiempoMinutos').value,
+    usos: [...usos],
+    costo_total: calc.costoTotal,
+    precio_minorista: calc.precioMinorista,
+    precio_mayorista: calc.precioMayorista
+  };
+  productos.push(p);
+  localStorage.setItem('mhoa-productos', JSON.stringify(productos));
+  renderProductos();
+  alert('✅ Producto guardado');
 }
-
-// ===== GUARDAR PRODUCTO =====
-async function guardarProductoNube(){
-  const r=await sb.from('productos').insert({nombre:nombreProducto.value,ancho_tela:+anchoTela.value,precio_tela:+precioTela.value,largo_corte:+largoCorte.value,ancho_corte:+anchoCorte.value,tiempo_min:+tiempoMinutos.value,usos:usos,costo_total:calc.costoTotal,precio_minorista:calc.precioMinorista,precio_mayorista:calc.precioMayorista}).select();
-  if(r.data){productos.push(r.data[0]);renderProductos();alert('✅ Producto guardado en la nube');}
+function renderProductos() {
+  const c = document.getElementById('listaProductos');
+  c.innerHTML = productos.length === 0 ? '<p class="text-gray-400 text-sm italic">Sin productos.</p>' :
+    productos.map(p => `<div class="bg-gray-50 p-3 rounded-lg border flex items-center justify-between">
+      <div><p class="font-semibold">${p.nombre}</p><p class="text-xs text-gray-600">Costo ${fmt(p.costo_total)} | Min ${fmt(p.precio_minorista)} | May ${fmt(p.precio_mayorista)}</p></div>
+      <div class="flex gap-2"><button onclick="cargarProducto('${p.id}')" class="text-blue-600 text-sm">Cargar</button><button onclick="eliminarProducto('${p.id}')" class="text-red-500">🗑️</button></div></div>`).join('');
 }
-function renderProductos(){
-  const c=document.getElementById('listaProductosNube');
-  c.innerHTML=productos.length===0?'<p class="text-gray-400 text-sm italic">Sin productos.</p>':
-  productos.map(p=>`<div class="bg-gray-50 p-3 rounded-lg border flex items-center justify-between">
-    <div><p class="font-semibold">${p.nombre}</p><p class="text-xs text-gray-600">Costo ${fmt(p.costo_total)} | Min ${fmt(p.precio_minorista)} | May ${fmt(p.precio_mayorista)}</p></div>
-    <div class="flex gap-2"><button onclick="cargarProducto('${p.id}')" class="text-blue-600 text-sm">Cargar</button><button onclick="eliminarProducto('${p.id}')" class="text-red-500">🗑️</button></div></div>`).join('');
-}
-function cargarProducto(id){
-  const p=productos.find(x=>x.id===id);if(!p)return;
-  nombreProducto.value=p.nombre;anchoTela.value=p.ancho_tela;precioTela.value=p.precio_tela;largoCorte.value=p.largo_corte;anchoCorte.value=p.ancho_corte;tiempoMinutos.value=p.tiempo_min;
-  usos=(p.usos||[]).map(u=>({materialId:u.materialId,cantidad:u.cantidad}));renderUsos();calcular();
+function cargarProducto(id) {
+  const p = productos.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('nombreProducto').value = p.nombre;
+  document.getElementById('anchoTela').value = p.ancho_tela;
+  document.getElementById('precioTela').value = p.precio_tela;
+  document.getElementById('largoCorte').value = p.largo_corte;
+  document.getElementById('anchoCorte').value = p.ancho_corte;
+  document.getElementById('tiempoMinutos').value = p.tiempo_min;
+  usos = (p.usos || []).map(u => ({ materialId: u.materialId, cantidad: u.cantidad }));
+  renderUsos(); calcular();
   document.querySelector('[data-tab=cotizar]').click();
 }
-async function eliminarProducto(id){await sb.from('productos').delete().eq('id',id);productos=productos.filter(x=>x.id!==id);renderProductos();}
-
-// ===== CLIENTES =====
-async function nuevoCliente(){
-  const nombre=prompt('Nombre del cliente:');if(!nombre)return;
-  const tel=prompt('Teléfono (opcional):')||'';
-  const r=await sb.from('clientes').insert({nombre,telefono:tel,tipo:'minorista'}).select();
-  if(r.data){clientes.push(r.data[0]);renderClientes();}
-}
-async function eliminarCliente(id){if(!confirm('¿Eliminar cliente?'))return;await sb.from('clientes').delete().eq('id',id);clientes=clientes.filter(x=>x.id!==id);renderClientes();}
-function renderClientes(){
-  const c=document.getElementById('listaClientes');
-  c.innerHTML=clientes.length===0?'<p class="text-gray-400 text-sm italic">Sin clientes.</p>':
-  clientes.map(cl=>`<div class="bg-gray-50 p-3 rounded-lg border flex items-center justify-between">
-    <div><p class="font-semibold">${cl.nombre}</p><p class="text-xs text-gray-600">${cl.telefono||''} · ${cl.tipo}</p></div>
-    <button onclick="eliminarCliente('${cl.id}')" class="text-red-500">🗑️</button></div>`).join('');
+function eliminarProducto(id) {
+  productos = productos.filter(x => x.id !== id);
+  localStorage.setItem('mhoa-productos', JSON.stringify(productos));
+  renderProductos();
 }
 
-// ===== PRESUPUESTOS =====
-function nuevoPresupuesto(){
-  const cl=prompt('Cliente (o escribí el nombre):');if(!null)return;
-  const prod=productos[0];if(!prod){alert('Guardá un producto primero');return;}
-  const cant=+prompt('Cantidad:',1)||1;
-  const tipo=prompt('Tipo (minorista/mayorista):','minorista').toLowerCase();
-  const precio=tipo==='mayorista'?prod.precio_mayorista:prod.precio_minorista;
-  crearPresupuestoConItems(cl,[{producto_id:prod.id,producto_nombre:prod.nombre,cantidad:cant,precio_unitario:precio,subtotal:precio*cant,costo_unitario:prod.costo_total}],tipo);
+// CLIENTES
+function nuevoCliente() {
+  const nombre = prompt('Nombre del cliente:');
+  if (!nombre) return;
+  const tel = prompt('Teléfono (opcional):') || '';
+  clientes.push({ id: Date.now().toString(), nombre, telefono: tel, tipo: 'minorista' });
+  localStorage.setItem('mhoa-clientes', JSON.stringify(clientes));
+  renderClientes();
 }
-async function crearPresupuestoConItems(nombreCliente,items,tipo){
-  const total=items.reduce((s,i)=>s+i.subtotal,0);
-  const r=await sb.from('presupuestos').insert({nombre_cliente:nombreCliente,total,estado:'pendiente'}).select();
-  if(!r.data)return;
-  const pr=r.data[0];
-  for(const it of items){await sb.from('presupuesto_items').insert({presupuesto_id:pr.id,...it});}
-  pr.items=items;presupuestos.push(pr);renderPresupuestos();alert('📋 Presupuesto creado');
+function eliminarCliente(id) {
+  if (!confirm('¿Eliminar cliente?')) return;
+  clientes = clientes.filter(x => x.id !== id);
+  localStorage.setItem('mhoa-clientes', JSON.stringify(clientes));
+  renderClientes();
 }
-function crearPresupuestoRapido(){
-  const cl=prompt('Cliente:');if(!cl)return;
-  const cant=+cantidad.value||1;
-  crearPresupuestoConItems(cl,[{producto_id:null,producto_nombre:nombreProducto.value,cantidad:cant,precio_unitario:calc.precioMinorista,subtotal:calc.precioMinorista*cant,costo_unitario:calc.costoTotal}],'minorista');
-}
-async function marcarAbonado(id){
-  const pr=presupuestos.find(x=>x.id===id);if(!pr)return;
-  await sb.from('presupuestos').update({estado:'abonado'}).eq('id',id);pr.estado='abonado';
-  const items=pr.items||[];const costo=items.reduce((s,i)=>s+(i.costo_unitario||0)*i.cantidad,0);
-  const vr=await sb.from('ventas').insert({presupuesto_id:pr.id,total_venta:pr.total,costo_estimado:costo,ganancia:pr.total-costo,notas:pr.nombre_cliente}).select();
-  if(vr.data)ventas.push(vr.data[0]);
-  renderPresupuestos();alert('💰 Marcado como abonado y registrado en finanzas');
-}
-async function eliminarPresupuesto(id){if(!confirm('¿Eliminar?'))return;await sb.from('presupuestos').delete().eq('id',id);presupuestos=presupuestos.filter(x=>x.id!==id);renderPresupuestos();}
-function renderPresupuestos(){
-  const c=document.getElementById('listaPresupuestos');
-  c.innerHTML=presupuestos.length===0?'<p class="text-gray-400 text-sm italic">Sin presupuestos.</p>':
-  presupuestos.map(pr=>`<div class="bg-gray-50 p-3 rounded-lg border">
-    <div class="flex items-center justify-between">
-      <div><p class="font-semibold">${pr.nombre_cliente||'Cliente'}</p><p class="text-xs text-gray-600">${pr.fecha} · ${pr.estado}</p></div>
-      <div class="text-right"><p class="font-bold">${fmt(pr.total)}</p>
-      <div class="flex gap-2 mt-1">
-        ${pr.estado==='pendiente'?`<button onclick="marcarAbonado('${pr.id}')" class="text-green-600 text-xs font-semibold">✓ Abonar</button>`:''}
-        <button onclick="eliminarPresupuesto('${pr.id}')" class="text-red-500 text-xs">🗑️</button>
-      </div></div></div></div>`).join('');
+function renderClientes() {
+  const c = document.getElementById('listaClientes');
+  c.innerHTML = clientes.length === 0 ? '<p class="text-gray-400 text-sm italic">Sin clientes.</p>' :
+    clientes.map(cl => `<div class="bg-gray-50 p-3 rounded-lg border flex items-center justify-between">
+      <div><p class="font-semibold">${cl.nombre}</p><p class="text-xs text-gray-600">${cl.telefono || ''} · ${cl.tipo}</p></div>
+      <button onclick="eliminarCliente('${cl.id}')" class="text-red-500">🗑️</button></div>`).join('');
 }
 
-// ===== FINANZAS =====
-function renderFinanzas(){
-  const totVentas=ventas.reduce((s,v)=>s+(v.total_venta||0),0);
-  const totGan=ventas.reduce((s,v)=>s+(v.ganancia||0),0);
-  const pend=presupuestos.filter(p=>p.estado==='pendiente').length;
-  finVentas.textContent=fmt(totVentas);finGanancia.textContent=fmt(totGan);finPendientes.textContent=pend;
-  // ranking por producto
-  const map={};
-  presupuestos.forEach(pr=>(pr.items||[]).forEach(it=>{const k=it.producto_nombre||'Otro';map[k]=map[k]||{gan:0,vent:0};map[k].vent+=it.subtotal||0;map[k].gan+=(it.precio_unitario-(it.costo_unitario||0))*(it.cantidad||1);}));
-  const arr=Object.entries(map).sort((a,b)=>b[1].gan-a[1].gan);
-  finRanking.innerHTML=arr.length===0?'<p class="text-gray-400 text-sm italic">Sin datos todavía.</p>':
-  arr.map(([n,d],i)=>`<div class="flex items-center justify-between bg-gray-50 p-2 rounded"><span class="font-medium">${i+1}. ${n}</span><span class="text-green-700 font-semibold">${fmt(d.gan)} ganancia</span></div>`).join('');
+// PRESUPUESTOS
+function crearPresupuestoRapido() {
+  const cl = prompt('Cliente:');
+  if (!cl) return;
+  const cant = +document.getElementById('cantidad').value || 1;
+  const pr = {
+    id: Date.now().toString(),
+    nombre_cliente: cl,
+    fecha: new Date().toISOString().split('T')[0],
+    estado: 'pendiente',
+    total: calc.precioMinorista * cant,
+    items: [{ producto_nombre: document.getElementById('nombreProducto').value, cantidad: cant, precio_unitario: calc.precioMinorista, subtotal: calc.precioMinorista * cant, costo_unitario: calc.costoTotal }]
+  };
+  presupuestos.push(pr);
+  localStorage.setItem('mhoa-presupuestos', JSON.stringify(presupuestos));
+  renderPresupuestos();
+  alert('📋 Presupuesto creado');
+}
+function nuevoPresupuesto() {
+  const cl = prompt('Cliente:');
+  if (!cl) return;
+  if (productos.length === 0) { alert('Guardá un producto primero'); return; }
+  const prod = productos[0];
+  const cant = +prompt('Cantidad:', 1) || 1;
+  const tipo = prompt('Tipo (minorista/mayorista):', 'minorista').toLowerCase();
+  const precio = tipo === 'mayorista' ? prod.precio_mayorista : prod.precio_minorista;
+  const pr = {
+    id: Date.now().toString(),
+    nombre_cliente: cl,
+    fecha: new Date().toISOString().split('T')[0],
+    estado: 'pendiente',
+    total: precio * cant,
+    items: [{ producto_id: prod.id, producto_nombre: prod.nombre, cantidad: cant, precio_unitario: precio, subtotal: precio * cant, costo_unitario: prod.costo_total }]
+  };
+  presupuestos.push(pr);
+  localStorage.setItem('mhoa-presupuestos', JSON.stringify(presupuestos));
+  renderPresupuestos();
+  alert('📋 Presupuesto creado');
+}
+function marcarAbonado(id) {
+  const pr = presupuestos.find(x => x.id === id);
+  if (!pr) return;
+  pr.estado = 'abonado';
+  const items = pr.items || [];
+  const costo = items.reduce((s, i) => s + (i.costo_unitario || 0) * i.cantidad, 0);
+  ventas.push({ id: Date.now().toString(), presupuesto_id: pr.id, total_venta: pr.total, costo_estimado: costo, ganancia: pr.total - costo, fecha: pr.fecha });
+  localStorage.setItem('mhoa-presupuestos', JSON.stringify(presupuestos));
+  localStorage.setItem('mhoa-ventas', JSON.stringify(ventas));
+  renderPresupuestos();
+  alert('💰 Marcado como abonado');
+}
+function eliminarPresupuesto(id) {
+  if (!confirm('¿Eliminar?')) return;
+  presupuestos = presupuestos.filter(x => x.id !== id);
+  localStorage.setItem('mhoa-presupuestos', JSON.stringify(presupuestos));
+  renderPresupuestos();
+}
+function renderPresupuestos() {
+  const c = document.getElementById('listaPresupuestos');
+  c.innerHTML = presupuestos.length === 0 ? '<p class="text-gray-400 text-sm italic">Sin presupuestos.</p>' :
+    presupuestos.map(pr => `<div class="bg-gray-50 p-3 rounded-lg border">
+      <div class="flex items-center justify-between">
+        <div><p class="font-semibold">${pr.nombre_cliente || 'Cliente'}</p><p class="text-xs text-gray-600">${pr.fecha} · ${pr.estado}</p></div>
+        <div class="text-right"><p class="font-bold">${fmt(pr.total)}</p>
+        <div class="flex gap-2 mt-1">
+          ${pr.estado === 'pendiente' ? `<button onclick="marcarAbonado('${pr.id}')" class="text-green-600 text-xs font-semibold">✓ Abonar</button>` : ''}
+          <button onclick="eliminarPresupuesto('${pr.id}')" class="text-red-500 text-xs">🗑️</button>
+        </div></div></div></div>`).join('');
 }
 
-// ===== WHATSAPP =====
-function copiarWhatsApp(){
-  const txt=`¡Hola! 👋 Presupuesto *Mhoa*\n\n*${nombreProducto.value}*\n💰 Minorista: ${precioMinorista.textContent} c/u\n📦 Mayorista: ${precioMayorista.textContent} c/u\n📊 Costo: ${costoTotalUnidad.textContent} c/u\n✅ Cantidad: ${cantidad.value}\n\n¡Gracias por elegir hecho a mano! 🧵`;
-  navigator.clipboard.writeText(txt);alert('¡Copiado!');
+// FINANZAS
+function renderFinanzas() {
+  const totVentas = ventas.reduce((s, v) => s + (v.total_venta || 0), 0);
+  const totGan = ventas.reduce((s, v) => s + (v.ganancia || 0), 0);
+  const pend = presupuestos.filter(p => p.estado === 'pendiente').length;
+  document.getElementById('finVentas').textContent = fmt(totVentas);
+  document.getElementById('finGanancia').textContent = fmt(totGan);
+  document.getElementById('finPendientes').textContent = pend;
+  
+  const map = {};
+  presupuestos.forEach(pr => (pr.items || []).forEach(it => {
+    const k = it.producto_nombre || 'Otro';
+    map[k] = map[k] || { gan: 0, vent: 0 };
+    map[k].vent += it.subtotal || 0;
+    map[k].gan += (it.precio_unitario - (it.costo_unitario || 0)) * (it.cantidad || 1);
+  }));
+  const arr = Object.entries(map).sort((a, b) => b[1].gan - a[1].gan);
+  document.getElementById('finRanking').innerHTML = arr.length === 0 ? '<p class="text-gray-400 text-sm italic">Sin datos todavía.</p>' :
+    arr.map(([n, d], i) => `<div class="flex items-center justify-between bg-gray-50 p-2 rounded"><span class="font-medium">${i + 1}. ${n}</span><span class="text-green-700 font-semibold">${fmt(d.gan)} ganancia</span></div>`).join('');
 }
 
-document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calcular));
-loadAll();
+// WHATSAPP
+function copiarWhatsApp() {
+  const txt = `¡Hola! 👋 Presupuesto *Mhoa*\n\n*${document.getElementById('nombreProducto').value}*\n💰 Minorista: ${document.getElementById('precioMinorista').textContent} c/u\n📦 Mayorista: ${document.getElementById('precioMayorista').textContent} c/u\n📊 Costo: ${document.getElementById('costoTotalUnidad').textContent} c/u\n✅ Cantidad: ${document.getElementById('cantidad').value}\n\n¡Gracias por elegir hecho a mano! 🧵`;
+  navigator.clipboard.writeText(txt);
+  alert('¡Copiado!');
+}
+
+// INICIALIZAR
+document.querySelectorAll('input,select').forEach(el => el.addEventListener('input', calcular));
+renderMateriales();
+renderProductos();
+renderClientes();
+renderPresupuestos();
+renderUsos();
+calcular();
 </script>
 </body>
 </html>
