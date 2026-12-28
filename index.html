@@ -40,7 +40,6 @@ input:focus, select:focus, textarea:focus { border-color: #ec4899 !important; ou
 .badge { padding: 2px 8px; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; }
 .badge-pending { background: rgba(234,179,8,0.15); color: #fbbf24; }
 .badge-paid { background: rgba(22,163,74,0.15); color: #4ade80; }
-.badge-danger { background: rgba(239,68,68,0.15); color: #f87171; }
 .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1rem; }
 .modal-content { background: #131316; border: 1px solid #27272e; border-radius: 16px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; }
 .sidebar { position: fixed; top: 0; left: 0; height: 100vh; width: 256px; background: #131316; border-right: 1px solid #27272e; z-index: 40; transition: transform 0.3s ease; }
@@ -64,7 +63,6 @@ input:focus, select:focus, textarea:focus { border-color: #ec4899 !important; ou
 </head>
 <body>
 
-<!-- TOPBAR MÓVIL -->
 <div class="topbar fixed top-0 left-0 right-0 h-14 bg-dark-800 border-b border-dark-600 z-30 items-center px-4 hidden">
   <button onclick="toggleSidebar()" class="text-white text-2xl mr-3">☰</button>
   <div class="flex items-center gap-2">
@@ -75,7 +73,6 @@ input:focus, select:focus, textarea:focus { border-color: #ec4899 !important; ou
 
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
-<!-- SIDEBAR -->
 <aside class="sidebar" id="sidebar">
   <div class="p-5 border-b border-dark-600">
     <div class="flex items-center justify-between">
@@ -107,10 +104,8 @@ input:focus, select:focus, textarea:focus { border-color: #ec4899 !important; ou
   </div>
 </aside>
 
-<!-- MAIN -->
 <main class="main-content p-8 pt-20 md:pt-8">
   
-  <!-- DASHBOARD -->
   <section id="tab-dashboard" class="tab-content">
     <div class="mb-8"><h1 class="text-3xl font-bold text-white mb-2">Buenos días 👋</h1><p class="text-gray-400">Resumen de tu emprendimiento</p></div>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -125,7 +120,6 @@ input:focus, select:focus, textarea:focus { border-color: #ec4899 !important; ou
     </div>
   </section>
 
-  <!-- COTIZAR -->
   <section id="tab-cotizar" class="tab-content hidden">
     <div class="mb-6"><h1 class="text-3xl font-bold text-white mb-2">Cotizar producto</h1><p class="text-gray-400">Optimizador de cortes de tela</p></div>
     
@@ -174,7 +168,6 @@ input:focus, select:focus, textarea:focus { border-color: #ec4899 !important; ou
       </div>
     </div>
 
-    <!-- CORTES -->
     <div class="card p-6 mb-6">
       <div class="flex items-center justify-between mb-4 card-header">
         <h2 class="text-lg font-semibold text-white">✂️ Cortes necesarios</h2>
@@ -192,7 +185,6 @@ input:focus, select:focus, textarea:focus { border-color: #ec4899 !important; ou
       </div>
     </div>
 
-    <!-- INSUMOS ADICIONALES -->
     <div class="card p-6 mb-6">
       <div class="flex items-center justify-between mb-4 card-header">
         <h2 class="text-lg font-semibold text-white">🧰 Insumos adicionales</h2>
@@ -201,7 +193,6 @@ input:focus, select:focus, textarea:focus { border-color: #ec4899 !important; ou
       <div id="listaInsumosAdicionales" class="space-y-2"></div>
     </div>
 
-    <!-- RESULTADOS -->
     <div class="card p-6 mb-6">
       <h2 class="text-lg font-semibold text-white mb-4 card-header">💰 Resultados</h2>
       <div class="bg-dark-700 p-4 rounded-xl mb-6">
@@ -213,10 +204,37 @@ input:focus, select:focus, textarea:focus { border-color: #ec4899 !important; ou
           <div class="flex justify-between border-t border-dark-600 pt-2 mt-2 font-bold text-lg"><span class="text-white">COSTO TOTAL:</span><span class="text-white" id="costoTotal">$0</span></div>
         </div>
       </div>
+      
+      <!-- PRECIOS POR UNIDAD Y TOTAL -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        <div class="bg-gradient-to-br from-pink-900/30 to-pink-900/10 p-5 rounded-xl border-2 border-pink-700"><p class="text-sm text-pink-300 font-semibold mb-1">💝 PRECIO MINORISTA</p><p class="text-3xl font-bold text-pink-200" id="precioMinorista">$0</p></div>
-        <div class="bg-gradient-to-br from-purple-900/30 to-purple-900/10 p-5 rounded-xl border-2 border-purple-700"><p class="text-sm text-purple-300 font-semibold mb-1">📦 PRECIO MAYORISTA</p><p class="text-3xl font-bold text-purple-200" id="precioMayorista">$0</p></div>
+        <div class="bg-gradient-to-br from-pink-900/30 to-pink-900/10 p-5 rounded-xl border-2 border-pink-700">
+          <p class="text-sm text-pink-300 font-semibold mb-2">💝 PRECIO MINORISTA</p>
+          <div class="space-y-2">
+            <div class="flex items-baseline justify-between">
+              <span class="text-xs text-pink-400">Por unidad:</span>
+              <span class="text-2xl font-bold text-pink-200" id="precioMinoristaUnidad">$0</span>
+            </div>
+            <div class="flex items-baseline justify-between border-t border-pink-700/30 pt-2">
+              <span class="text-xs text-pink-400">Total (<span id="totalUnidadesMin">0</span> u):</span>
+              <span class="text-3xl font-bold text-pink-100" id="precioMinoristaTotal">$0</span>
+            </div>
+          </div>
+        </div>
+        <div class="bg-gradient-to-br from-purple-900/30 to-purple-900/10 p-5 rounded-xl border-2 border-purple-700">
+          <p class="text-sm text-purple-300 font-semibold mb-2">📦 PRECIO MAYORISTA</p>
+          <div class="space-y-2">
+            <div class="flex items-baseline justify-between">
+              <span class="text-xs text-purple-400">Por unidad:</span>
+              <span class="text-2xl font-bold text-purple-200" id="precioMayoristaUnidad">$0</span>
+            </div>
+            <div class="flex items-baseline justify-between border-t border-purple-700/30 pt-2">
+              <span class="text-xs text-purple-400">Total (<span id="totalUnidadesMay">0</span> u):</span>
+              <span class="text-3xl font-bold text-purple-100" id="precioMayoristaTotal">$0</span>
+            </div>
+          </div>
+        </div>
       </div>
+      
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
         <button onclick="copiarWhatsApp()" class="btn-success py-3 rounded-lg font-semibold">📱 Copiar WhatsApp</button>
         <button onclick="guardarProducto()" class="btn-primary py-3 rounded-lg font-semibold">💾 Guardar Producto</button>
@@ -225,13 +243,11 @@ input:focus, select:focus, textarea:focus { border-color: #ec4899 !important; ou
     </div>
   </section>
 
-  <!-- PRODUCTOS -->
   <section id="tab-productos" class="tab-content hidden">
     <div class="mb-6"><h1 class="text-3xl font-bold text-white mb-2">Productos</h1><p class="text-gray-400">Tus productos guardados</p></div>
     <div class="card p-6"><div id="listaProductos" class="space-y-2"></div></div>
   </section>
 
-  <!-- CLIENTES -->
   <section id="tab-clientes" class="tab-content hidden">
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div><h1 class="text-3xl font-bold text-white mb-2">Clientes</h1><p class="text-gray-400">Base de clientes</p></div>
@@ -240,7 +256,6 @@ input:focus, select:focus, textarea:focus { border-color: #ec4899 !important; ou
     <div class="card p-6"><div id="listaClientes" class="space-y-2"></div></div>
   </section>
 
-  <!-- PRESUPUESTOS -->
   <section id="tab-presupuestos" class="tab-content hidden">
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div><h1 class="text-3xl font-bold text-white mb-2">Presupuestos</h1><p class="text-gray-400">Seguimiento de ventas</p></div>
@@ -249,7 +264,6 @@ input:focus, select:focus, textarea:focus { border-color: #ec4899 !important; ou
     <div class="card p-6"><div id="listaPresupuestos" class="space-y-3"></div></div>
   </section>
 
-  <!-- FINANZAS -->
   <section id="tab-finanzas" class="tab-content hidden">
     <div class="mb-6"><h1 class="text-3xl font-bold text-white mb-2">Caja y Finanzas</h1><p class="text-gray-400">Control del dinero</p></div>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -262,7 +276,6 @@ input:focus, select:focus, textarea:focus { border-color: #ec4899 !important; ou
     <div class="card p-6"><h3 class="font-semibold text-white mb-4">📋 Historial de ventas</h3><div id="finHistorial" class="space-y-2"></div></div>
   </section>
 
-  <!-- TELAS -->
   <section id="tab-telas" class="tab-content hidden">
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div><h1 class="text-3xl font-bold text-white mb-2">Telas</h1><p class="text-gray-400">Catálogo de telas disponibles</p></div>
@@ -271,7 +284,6 @@ input:focus, select:focus, textarea:focus { border-color: #ec4899 !important; ou
     <div class="card p-6"><div id="listaTelas" class="space-y-2"></div></div>
   </section>
 
-  <!-- INSUMOS -->
   <section id="tab-insumos" class="tab-content hidden">
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div><h1 class="text-3xl font-bold text-white mb-2">Insumos</h1><p class="text-gray-400">Materiales adicionales (relleno, hilo, etc.)</p></div>
@@ -295,7 +307,6 @@ input:focus, select:focus, textarea:focus { border-color: #ec4899 !important; ou
         <div><label class="block text-sm text-gray-400 mb-1">Precio/m ($)</label><input type="number" id="telaPrecio" value="0" class="w-full p-3 rounded-lg"></div>
         <div><label class="block text-sm text-gray-400 mb-1">Stock (m)</label><input type="number" id="telaStock" value="0" step="0.1" class="w-full p-3 rounded-lg"></div>
       </div>
-      <p class="text-xs text-gray-500">El stock es opcional. Sirve para saber si tenés tela suficiente.</p>
     </div>
     <div class="flex gap-3 mt-6">
       <button onclick="cerrarModal('modalTela')" class="flex-1 btn-ghost py-3 rounded-lg font-semibold">Cancelar</button>
@@ -414,13 +425,11 @@ let insumosAdicionales = [];
 let calc = {};
 let itemsPresupuesto = [];
 
-// SIDEBAR
 function toggleSidebar() {
   document.getElementById('sidebar').classList.toggle('open');
   document.getElementById('sidebarOverlay').classList.toggle('show');
 }
 
-// NAVEGACIÓN
 function switchTab(tab) {
   document.querySelectorAll('.sidebar-item').forEach(x => x.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(x => x.classList.add('hidden'));
@@ -441,11 +450,9 @@ function switchTab(tab) {
 }
 document.querySelectorAll('.sidebar-item').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 
-// MODALES
 function abrirModal(id) { document.getElementById(id).classList.remove('hidden'); }
 function cerrarModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-// ===== TELAS =====
 function abrirModalTela() {
   document.getElementById('telaNombre').value = '';
   document.getElementById('telaAncho').value = 145;
@@ -507,7 +514,6 @@ function cargarTela() {
   }
 }
 
-// ===== CORTES =====
 function agregarCorte() {
   cortes.push({ nombre: '', largo: 30, ancho: 30, cantidad: 1, tiempo: 10 });
   renderCortes();
@@ -526,22 +532,17 @@ function renderCortes() {
   const c = document.getElementById('listaCortes');
   c.innerHTML = cortes.length === 0 ? '<p class="text-gray-500 text-sm italic">Sin cortes. Agregá el primero.</p>' :
     cortes.map((corte, i) => `<div class="bg-dark-700 p-3 rounded-lg border border-dark-600">
-      <div class="grid grid-cols-2 md:grid-cols-7 gap-2 items-end">
+      <div class="grid grid-cols-2 md:grid-cols-6 gap-2 items-end">
         <div class="col-span-2"><label class="block text-xs text-gray-400 mb-1">Nombre</label><input type="text" value="${corte.nombre}" onchange="cambiarCorte(${i},'nombre',this.value)" class="w-full p-2 rounded text-sm" placeholder="Ej: Almohadón 30x30"></div>
         <div><label class="block text-xs text-gray-400 mb-1">Largo (cm)</label><input type="number" value="${corte.largo}" onchange="cambiarCorte(${i},'largo',this.value)" class="w-full p-2 rounded text-sm"></div>
         <div><label class="block text-xs text-gray-400 mb-1">Ancho (cm)</label><input type="number" value="${corte.ancho}" onchange="cambiarCorte(${i},'ancho',this.value)" class="w-full p-2 rounded text-sm"></div>
         <div><label class="block text-xs text-gray-400 mb-1">Cantidad</label><input type="number" value="${corte.cantidad}" onchange="cambiarCorte(${i},'cantidad',this.value)" class="w-full p-2 rounded text-sm" min="1"></div>
         <div><label class="block text-xs text-gray-400 mb-1">Tiempo (min)</label><input type="number" value="${corte.tiempo}" onchange="cambiarCorte(${i},'tiempo',this.value)" class="w-full p-2 rounded text-sm"></div>
-        <div><label class="block text-xs text-gray-400 mb-1">💰 Precio c/u</label><input type="number" value="${corte.precioUnitario || ''}" onchange="cambiarCorte(${i},'precioUnitario',this.value)" class="w-full p-2 rounded text-sm border-yellow-700" placeholder="Auto"></div>
       </div>
-      <div class="flex items-center justify-between mt-2">
-        <p class="text-xs text-gray-500">💡 Si dejás vacío se calcula solo. Si ponés precio, se usa ese.</p>
-        <button onclick="eliminarCorte(${i})" class="text-red-400 text-xs">🗑️ Eliminar</button>
-      </div>
+      <button onclick="eliminarCorte(${i})" class="text-red-400 text-xs mt-2">🗑️ Eliminar</button>
     </div>`).join('');
 }
 
-// ===== CÁLCULO CON MERMAS =====
 function calcular() {
   const vH = +document.getElementById('valorHora').value || 0;
   const mMin = +document.getElementById('margenMinorista').value || 0;
@@ -554,9 +555,6 @@ function calcular() {
   let totalPiezas = 0;
   let tiempoTotal = 0;
   let detalleHtml = '';
-  let costoTelaCalculado = 0;
-  let precioVentaTotal = 0;
-  let hayPreciosManuales = false;
   
   cortes.forEach(corte => {
     const cortesAncho = Math.floor(anchoTela / corte.ancho);
@@ -570,41 +568,13 @@ function calcular() {
     metrosBase += metrosNecesarios;
     totalPiezas += corte.cantidad;
     tiempoTotal += corte.cantidad * corte.tiempo;
-    
-    // Costo de tela para este corte
-    const costoTelaCorte = metrosNecesarios * precioTela;
-    costoTelaCalculado += costoTelaCorte;
-    
-    // Calcular precio por unidad
-    let precioUnitario;
-    let modoPrecio;
-    if (corte.precioUnitario && corte.precioUnitario > 0) {
-      precioUnitario = corte.precioUnitario;
-      modoPrecio = 'manual';
-      hayPreciosManuales = true;
-    } else {
-      // Cálculo automático: costo tela + insumos + MO, dividido entre piezas
-      const costoMOPorPieza = (corte.tiempo / 60) * vH;
-      const costoTelaPorPieza = costoTelaCorte / corte.cantidad;
-      precioUnitario = costoTelaPorPieza + costoMOPorPieza;
-      modoPrecio = 'auto';
-    }
-    
-    const subtotal = precioUnitario * corte.cantidad;
-    precioVentaTotal += subtotal;
-    
-    detalleHtml += `<div class="flex justify-between text-sm">
-      <span class="text-gray-400">${corte.nombre || 'Corte'} ${corte.largo}x${corte.ancho} x${corte.cantidad}:</span>
-      <span class="font-medium">${fmt(precioUnitario)} c/u ${modoPrecio === 'manual' ? '⭐' : ''} (${metrosNecesarios}m · ${cortesPorMetro} cortes/m)</span>
-    </div>`;
+    detalleHtml += `<div class="flex justify-between text-sm"><span class="text-gray-400">${corte.nombre || 'Corte'} ${corte.largo}x${corte.ancho} x${corte.cantidad}:</span><span class="font-medium">${metrosNecesarios}m (${cortesPorMetro} cortes/m)</span></div>`;
   });
   
-  // Aplicar merma solo al costo de tela
   const metrosConMerma = metrosBase * (1 + merma / 100);
-  const costoTelaFinal = metrosConMerma * precioTela;
+  const costoTela = metrosConMerma * precioTela;
   const costoMO = (tiempoTotal / 60) * vH;
   
-  // Insumos adicionales
   let costoInsumos = 0;
   let htmlInsumos = '';
   insumosAdicionales.forEach(ins => {
@@ -617,44 +587,33 @@ function calcular() {
   });
   document.getElementById('resInsumos').innerHTML = htmlInsumos;
   
-  // Costo total (siempre calculado)
-  const costoTotal = costoTelaFinal + costoInsumos + costoMO;
+  const costoTotal = costoTela + costoInsumos + costoMO;
   
-  // Precio de venta: si hay precios manuales, usarlos; si no, aplicar margen al costo
-  let precioVentaFinal;
-  if (hayPreciosManuales) {
-    precioVentaFinal = precioVentaTotal;
-  } else {
-    precioVentaFinal = costoTotal * (1 + mMin / 100);
-  }
+  // PRECIOS POR UNIDAD Y TOTAL
+  const precioMinoristaTotal = costoTotal * (1 + mMin / 100);
+  const precioMayoristaTotal = costoTotal * (1 + mMay / 100);
+  const precioMinoristaUnidad = totalPiezas > 0 ? precioMinoristaTotal / totalPiezas : 0;
+  const precioMayoristaUnidad = totalPiezas > 0 ? precioMayoristaTotal / totalPiezas : 0;
   
-  // Calcular también precio mayorista (80% del minorista si hay manuales)
-  const precioMayoristaFinal = hayPreciosManuales ? precioVentaTotal * 0.8 : costoTotal * (1 + mMay / 100);
-  
-  calc = { 
-    costoTotal, 
-    precioMinorista: precioVentaFinal, 
-    precioMayorista: precioMayoristaFinal, 
-    metrosBase, 
-    metrosConMerma, 
-    tiempoTotal, 
-    detalleHtml,
-    hayPreciosManuales,
-    precioPorUnidad: hayPreciosManuales ? precioVentaFinal / totalPiezas : 0
-  };
+  calc = { costoTotal, precioMinoristaTotal, precioMayoristaTotal, precioMinoristaUnidad, precioMayoristaUnidad, totalPiezas, metrosBase, metrosConMerma, tiempoTotal, detalleHtml };
   
   document.getElementById('metrosBase').textContent = metrosBase.toFixed(2) + ' m';
   document.getElementById('metrosConMerma').textContent = metrosConMerma.toFixed(2) + ' m';
-  document.getElementById('costoTelaTotal').textContent = fmt(costoTelaFinal);
+  document.getElementById('costoTelaTotal').textContent = fmt(costoTela);
   document.getElementById('totalPiezas').textContent = totalPiezas;
   document.getElementById('necesarioDisplay').textContent = metrosConMerma.toFixed(2) + ' m';
-  document.getElementById('resTela').textContent = fmt(costoTelaFinal);
+  document.getElementById('resTela').textContent = fmt(costoTela);
   document.getElementById('resMO').textContent = fmt(costoMO);
   document.getElementById('costoTotal').textContent = fmt(costoTotal);
-  document.getElementById('precioMinorista').textContent = fmt(precioVentaFinal);
-  document.getElementById('precioMayorista').textContent = fmt(precioMayoristaFinal);
   
-  // Alerta de stock
+  // Mostrar precios por unidad y total
+  document.getElementById('precioMinoristaUnidad').textContent = fmt(precioMinoristaUnidad);
+  document.getElementById('precioMinoristaTotal').textContent = fmt(precioMinoristaTotal);
+  document.getElementById('totalUnidadesMin').textContent = totalPiezas;
+  document.getElementById('precioMayoristaUnidad').textContent = fmt(precioMayoristaUnidad);
+  document.getElementById('precioMayoristaTotal').textContent = fmt(precioMayoristaTotal);
+  document.getElementById('totalUnidadesMay').textContent = totalPiezas;
+  
   const telaId = document.getElementById('telaSeleccionada').value;
   const tela = telas.find(t => t.id === telaId);
   const stockAlert = document.getElementById('stockAlert');
@@ -666,7 +625,6 @@ function calcular() {
   }
 }
 
-// ===== INSUMOS =====
 function abrirModalInsumo() {
   document.getElementById('insNombre').value = '';
   document.getElementById('insPrecio').value = 0;
@@ -702,7 +660,6 @@ function renderInsumos() {
     </div>`).join('');
 }
 
-// ===== INSUMOS ADICIONALES (en cotizar) =====
 function agregarInsumoAdicional() {
   insumosAdicionales.push({ insumoId: '', cantidad: 1 });
   renderInsumosAdicionales();
@@ -727,7 +684,6 @@ function renderInsumosAdicionales() {
       <button onclick="eliminarInsumoAdicional(${i})" class="text-red-400">🗑️</button></div>`).join('');
 }
 
-// ===== GUARDAR PRODUCTO =====
 function guardarProducto() {
   if (cortes.length === 0) { alert('Agregá al menos un corte'); return; }
   const nombre = prompt('Nombre del producto:');
@@ -744,8 +700,11 @@ function guardarProducto() {
     margenMin: +document.getElementById('margenMinorista').value,
     margenMay: +document.getElementById('margenMayorista').value,
     costo_total: calc.costoTotal,
-    precio_minorista: calc.precioMinorista,
-    precio_mayorista: calc.precioMayorista
+    precio_minorista: calc.precioMinoristaTotal,
+    precio_mayorista: calc.precioMayoristaTotal,
+    precio_minorista_unidad: calc.precioMinoristaUnidad,
+    precio_mayorista_unidad: calc.precioMayoristaUnidad,
+    total_piezas: calc.totalPiezas
   });
   localStorage.setItem('mhoa-productos', JSON.stringify(productos));
   renderProductos();
@@ -757,7 +716,7 @@ function renderProductos() {
     productos.map(p => `<div class="bg-dark-700 p-4 rounded-lg border border-dark-600 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
       <div>
         <p class="font-semibold text-white">${p.nombre}</p>
-        <p class="text-xs text-gray-400">${(p.cortes||[]).length} cortes · Costo ${fmt(p.costo_total)} · Min ${fmt(p.precio_minorista)} · May ${fmt(p.precio_mayorista)}</p>
+        <p class="text-xs text-gray-400">${(p.cortes||[]).length} cortes · ${p.total_piezas} piezas · Min ${fmt(p.precio_minorista_unidad)}/u · May ${fmt(p.precio_mayorista_unidad)}/u</p>
       </div>
       <div class="flex gap-2">
         <button onclick="cargarProducto('${p.id}')" class="btn-ghost px-3 py-1 rounded text-sm">Cargar</button>
@@ -787,7 +746,6 @@ function eliminarProducto(id) {
   renderProductos();
 }
 
-// ===== CLIENTES =====
 function abrirModalCliente() {
   document.getElementById('cliNombre').value = '';
   document.getElementById('cliTel').value = '';
@@ -824,7 +782,6 @@ function renderClientes() {
       <button onclick="eliminarCliente('${cl.id}')" class="text-red-400 hover:text-red-300 text-sm">🗑️</button></div>`).join('');
 }
 
-// ===== PRESUPUESTO =====
 function abrirModalPresupuesto() {
   itemsPresupuesto = [];
   document.getElementById('presFecha').value = new Date().toISOString().split('T')[0];
@@ -962,7 +919,6 @@ function renderPresupuestos() {
     </div>`).join('');
 }
 
-// ===== FINANZAS =====
 function renderFinanzas() {
   const totVentas = ventas.reduce((s, v) => s + (v.total_venta || 0), 0);
   const totGan = ventas.reduce((s, v) => s + (v.ganancia || 0), 0);
@@ -992,7 +948,6 @@ function renderFinanzas() {
     </div>`).join('');
 }
 
-// ===== DASHBOARD =====
 function renderDashboard() {
   const totVentas = ventas.reduce((s, v) => s + (v.total_venta || 0), 0);
   const totGan = ventas.reduce((s, v) => s + (v.ganancia || 0), 0);
@@ -1015,14 +970,12 @@ function renderDashboard() {
     </div>`).join('');
 }
 
-// ===== WHATSAPP =====
 function copiarWhatsApp() {
-  const txt = `¡Hola! 👋 Presupuesto *Mhoa*\n\n📊 *Detalle:*\n${calc.detalleHtml.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ')}\n\n💰 Minorista: ${document.getElementById('precioMinorista').textContent}\n📦 Mayorista: ${document.getElementById('precioMayorista').textContent}\n📊 Costo: ${document.getElementById('costoTotal').textContent}\n\n¡Gracias por elegir hecho a mano! 🧵`;
+  const txt = `¡Hola! 👋 Presupuesto *Mhoa*\n\n📊 *Detalle:*\n${calc.detalleHtml.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ')}\n\n💰 *Precio por unidad:*\nMinorista: ${fmt(calc.precioMinoristaUnidad)} c/u\nMayorista: ${fmt(calc.precioMayoristaUnidad)} c/u\n\n💵 *Total (${calc.totalPiezas} unidades):*\nMinorista: ${fmt(calc.precioMinoristaTotal)}\nMayorista: ${fmt(calc.precioMayoristaTotal)}\n\n¡Gracias por elegir hecho a mano! 🧵`;
   navigator.clipboard.writeText(txt);
   alert('¡Copiado!');
 }
 
-// INIT
 document.querySelectorAll('input,select').forEach(el => el.addEventListener('input', calcular));
 renderTelas();
 renderInsumos();
