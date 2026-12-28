@@ -3,152 +3,385 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mhoa Calculadora - Costura & Decoración</title>
+<title>Mhoa Manager</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: { 50:'#fdf2f8', 100:'#fce7f3', 500:'#ec4899', 600:'#db2777', 700:'#be185d', 900:'#831843' },
+        dark: { 900:'#0a0a0b', 800:'#131316', 700:'#1c1c21', 600:'#27272e', 500:'#353540' }
+      }
+    }
+  }
+}
+</script>
 <style>
-body { font-family: 'Segoe UI', sans-serif; }
-.tab-active { background:linear-gradient(135deg,#ec4899,#a855f7); color:white; }
-.tab-btn { transition:all .2s; }
+body { font-family: 'Inter', 'Segoe UI', sans-serif; background: #0a0a0b; color: #e5e7eb; }
+.sidebar-item { transition: all 0.15s; }
+.sidebar-item:hover { background: rgba(236,72,153,0.1); color: #f9a8d4; }
+.sidebar-item.active { background: linear-gradient(90deg, rgba(236,72,153,0.2), transparent); color: #f9a8d4; border-left: 3px solid #ec4899; }
+.card { background: #131316; border: 1px solid #27272e; border-radius: 12px; }
+.card-header { border-bottom: 1px solid #27272e; padding-bottom: 12px; margin-bottom: 16px; }
+input, select, textarea { background: #1c1c21 !important; border: 1px solid #353540 !important; color: #e5e7eb !important; }
+input:focus, select:focus, textarea:focus { border-color: #ec4899 !important; outline: none; }
+.btn-primary { background: linear-gradient(135deg, #ec4899, #a855f7); color: white; }
+.btn-primary:hover { opacity: 0.9; }
+.btn-danger { background: #dc2626; color: white; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-success { background: #16a34a; color: white; }
+.btn-success:hover { background: #15803d; }
+.btn-ghost { background: transparent; border: 1px solid #353540; color: #d1d5db; }
+.btn-ghost:hover { background: #1c1c21; }
+.metric-card { background: linear-gradient(135deg, #131316, #1c1c21); border: 1px solid #27272e; }
+.metric-value { font-size: 2rem; font-weight: 700; }
+.badge { padding: 2px 8px; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; }
+.badge-pending { background: rgba(234,179,8,0.15); color: #fbbf24; }
+.badge-paid { background: rgba(22,163,74,0.15); color: #4ade80; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0a0a0b; }
+::-webkit-scrollbar-thumb { background: #353540; border-radius: 4px; }
 </style>
 </head>
-<body class="bg-gradient-to-br from-pink-50 to-purple-50 min-h-screen p-4">
+<body>
 
-<div class="max-w-6xl mx-auto">
-  <header class="mb-4 text-center">
-    <div class="flex items-center justify-center gap-4 mb-2">
-      <img src="logo.png" alt="Mhoa" class="h-16 w-auto object-contain" onerror="this.style.display='none'">
-      <h1 class="text-3xl font-bold text-gray-700">Calculadora de Costos</h1>
-    </div>
-    <p class="text-purple-600 font-medium">Costura & Decoración · <span class="text-green-600 text-xs font-semibold">modo local</span></p>
-  </header>
-
-  <nav class="flex flex-wrap gap-2 mb-6 justify-center">
-    <button class="tab-btn tab-active px-4 py-2 rounded-xl font-semibold text-sm" data-tab="cotizar">✂️ Cotizar</button>
-    <button class="tab-btn bg-white text-gray-600 px-4 py-2 rounded-xl font-semibold text-sm" data-tab="productos">📦 Productos</button>
-    <button class="tab-btn bg-white text-gray-600 px-4 py-2 rounded-xl font-semibold text-sm" data-tab="clientes">👥 Clientes</button>
-    <button class="tab-btn bg-white text-gray-600 px-4 py-2 rounded-xl font-semibold text-sm" data-tab="presupuestos">📋 Presupuestos</button>
-    <button class="tab-btn bg-white text-gray-600 px-4 py-2 rounded-xl font-semibold text-sm" data-tab="finanzas">💰 Finanzas</button>
-  </nav>
-
-  <!-- TAB COTIZAR -->
-  <div id="tab-cotizar" class="tab-content">
-    <div class="mb-6 bg-white p-6 rounded-2xl shadow-lg border border-cyan-100">
-      <div class="flex items-center justify-between mb-3 border-b pb-2">
-        <h2 class="text-xl font-bold text-cyan-800">🧰 Mis Insumos</h2>
-        <button onclick="nuevoMaterial()" class="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">➕ Agregar</button>
+<div class="flex min-h-screen">
+  <!-- SIDEBAR -->
+  <aside class="w-64 bg-dark-800 border-r border-dark-600 flex flex-col fixed h-full">
+    <div class="p-5 border-b border-dark-600">
+      <div class="flex items-center gap-3">
+        <img src="logo.png" alt="Mhoa" class="w-10 h-10 rounded-lg object-contain" onerror="this.outerHTML='<div class=\'w-10 h-10 rounded-lg bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center font-bold text-white\'>M</div>'">
+        <div>
+          <h1 class="font-bold text-white">Mhoa Manager</h1>
+          <p class="text-xs text-gray-500">Costura & Decoración</p>
+        </div>
       </div>
-      <div id="listaMateriales" class="space-y-2"></div>
     </div>
+    
+    <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+      <div class="text-xs text-gray-500 uppercase tracking-wider px-3 py-2">Principal</div>
+      <button class="sidebar-item active w-full text-left px-3 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-tab="dashboard">
+        <span>📊</span> Dashboard
+      </button>
+      <button class="sidebar-item w-full text-left px-3 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-tab="cotizar">
+        <span>✂️</span> Cotizar
+      </button>
+      
+      <div class="text-xs text-gray-500 uppercase tracking-wider px-3 py-2 mt-4">Ventas</div>
+      <button class="sidebar-item w-full text-left px-3 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-tab="productos">
+        <span>📦</span> Productos
+      </button>
+      <button class="sidebar-item w-full text-left px-3 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-tab="clientes">
+        <span>👥</span> Clientes
+      </button>
+      <button class="sidebar-item w-full text-left px-3 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-tab="presupuestos">
+        <span>📋</span> Presupuestos
+      </button>
+      
+      <div class="text-xs text-gray-500 uppercase tracking-wider px-3 py-2 mt-4">Negocio</div>
+      <button class="sidebar-item w-full text-left px-3 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-tab="finanzas">
+        <span>💰</span> Caja y Finanzas
+      </button>
+      <button class="sidebar-item w-full text-left px-3 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-tab="insumos">
+        <span>🧰</span> Insumos
+      </button>
+    </nav>
+    
+    <div class="p-3 border-t border-dark-600">
+      <div class="text-xs text-gray-500 px-3">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+          <span>Modo local</span>
+        </div>
+        <p class="text-[10px]">© 2026 Mhoa</p>
+      </div>
+    </div>
+  </aside>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="bg-white p-6 rounded-2xl shadow-lg border border-purple-100">
-        <h2 class="text-xl font-bold text-purple-800 mb-4 border-b pb-2">⚙️ Configuración</h2>
-        <div class="space-y-4">
-          <div><label class="block text-sm font-medium text-gray-700 mb-1">Valor hora ($)</label><input type="number" id="valorHora" value="3200" class="w-full p-2 border rounded-lg"></div>
-          <div class="grid grid-cols-2 gap-4">
-            <div><label class="block text-sm font-medium text-gray-700 mb-1">Margen Min (%)</label><input type="number" id="margenMinorista" value="100" class="w-full p-2 border rounded-lg"></div>
-            <div><label class="block text-sm font-medium text-gray-700 mb-1">Margen May (%)</label><input type="number" id="margenMayorista" value="60" class="w-full p-2 border rounded-lg"></div>
+  <!-- MAIN -->
+  <main class="flex-1 ml-64 p-8">
+    
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab-content">
+      <div class="mb-8">
+        <h1 class="text-3xl font-bold text-white mb-2">Buenos días 👋</h1>
+        <p class="text-gray-400">Resumen de tu emprendimiento de costura y decoración</p>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        <div class="metric-card p-5 rounded-xl">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs text-gray-400 uppercase tracking-wider">Ventas totales</span>
+            <span class="text-xl">💰</span>
+          </div>
+          <div class="metric-value text-green-400" id="dashVentas">$0</div>
+          <p class="text-xs text-gray-500 mt-1">Ingresos acumulados</p>
+        </div>
+        <div class="metric-card p-5 rounded-xl">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs text-gray-400 uppercase tracking-wider">Ganancia neta</span>
+            <span class="text-xl">📈</span>
+          </div>
+          <div class="metric-value text-blue-400" id="dashGanancia">$0</div>
+          <p class="text-xs text-gray-500 mt-1">Ingresos menos costos</p>
+        </div>
+        <div class="metric-card p-5 rounded-xl">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs text-gray-400 uppercase tracking-wider">Presup. pendientes</span>
+            <span class="text-xl">⏳</span>
+          </div>
+          <div class="metric-value text-yellow-400" id="dashPendientes">0</div>
+          <p class="text-xs text-gray-500 mt-1">Sin cobrar</p>
+        </div>
+        <div class="metric-card p-5 rounded-xl">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs text-gray-400 uppercase tracking-wider">Productos</span>
+            <span class="text-xl">📦</span>
+          </div>
+          <div class="metric-value text-pink-400" id="dashProductos">0</div>
+          <p class="text-xs text-gray-500 mt-1">Guardados</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card p-6">
+          <h3 class="font-semibold text-white mb-4 flex items-center gap-2">🏆 Productos más rentables</h3>
+          <div id="dashRanking" class="space-y-2"></div>
+        </div>
+        <div class="card p-6">
+          <h3 class="font-semibold text-white mb-4 flex items-center gap-2">⚡ Acción rápida</h3>
+          <div class="space-y-3">
+            <button onclick="switchTab('cotizar')" class="w-full btn-primary py-3 rounded-lg font-semibold">✂️ Nueva cotización</button>
+            <button onclick="switchTab('presupuestos')" class="w-full btn-ghost py-3 rounded-lg font-semibold">📋 Ver presupuestos</button>
+            <button onclick="switchTab('finanzas')" class="w-full btn-ghost py-3 rounded-lg font-semibold">💰 Ver finanzas</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COTIZAR -->
+    <section id="tab-cotizar" class="tab-content hidden">
+      <div class="mb-6">
+        <h1 class="text-3xl font-bold text-white mb-2">Cotizar producto</h1>
+        <p class="text-gray-400">Calculá costos y precios para tu producto</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <div class="card p-6">
+          <h2 class="text-lg font-semibold text-white mb-4 card-header">⚙️ Configuración</h2>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm text-gray-400 mb-1">Valor hora de trabajo ($)</label>
+              <input type="number" id="valorHora" value="3200" class="w-full p-3 rounded-lg">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm text-gray-400 mb-1">Margen Minorista (%)</label>
+                <input type="number" id="margenMinorista" value="100" class="w-full p-3 rounded-lg">
+              </div>
+              <div>
+                <label class="block text-sm text-gray-400 mb-1">Margen Mayorista (%)</label>
+                <input type="number" id="margenMayorista" value="60" class="w-full p-3 rounded-lg">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-6">
+          <h2 class="text-lg font-semibold text-white mb-4 card-header">✂️ Producto</h2>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-sm text-gray-400 mb-1">Nombre del producto</label>
+              <input type="text" id="nombreProducto" value="Servilleta de tela" class="w-full p-3 rounded-lg">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm text-gray-400 mb-1">Ancho tela (cm)</label>
+                <input type="number" id="anchoTela" value="150" class="w-full p-3 rounded-lg">
+              </div>
+              <div>
+                <label class="block text-sm text-gray-400 mb-1">Precio tela/m ($)</label>
+                <input type="number" id="precioTela" value="4500" class="w-full p-3 rounded-lg">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm text-gray-400 mb-1">Largo corte (cm)</label>
+                <input type="number" id="largoCorte" value="35" class="w-full p-3 rounded-lg">
+              </div>
+              <div>
+                <label class="block text-sm text-gray-400 mb-1">Ancho corte (cm)</label>
+                <input type="number" id="anchoCorte" value="35" class="w-full p-3 rounded-lg">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm text-gray-400 mb-1">Tiempo (min)</label>
+                <input type="number" id="tiempoMinutos" value="22" class="w-full p-3 rounded-lg">
+              </div>
+              <div>
+                <label class="block text-sm text-gray-400 mb-1">Cantidad</label>
+                <input type="number" id="cantidad" value="10" min="1" class="w-full p-3 rounded-lg">
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="bg-white p-6 rounded-2xl shadow-lg border border-pink-100">
-        <h2 class="text-xl font-bold text-pink-800 mb-4 border-b pb-2">✂️ Producto a Cotizar</h2>
-        <div class="space-y-3">
-          <div><label class="block text-sm font-medium text-gray-700 mb-1">Nombre</label><input type="text" id="nombreProducto" value="Servilleta de tela" class="w-full p-2 border rounded-lg"></div>
-          <div class="grid grid-cols-2 gap-3">
-            <div><label class="block text-sm font-medium text-gray-700 mb-1">Ancho tela (cm)</label><input type="number" id="anchoTela" value="150" class="w-full p-2 border rounded-lg"></div>
-            <div><label class="block text-sm font-medium text-gray-700 mb-1">Precio tela/m ($)</label><input type="number" id="precioTela" value="4500" class="w-full p-2 border rounded-lg"></div>
+      <div class="card p-6 mb-6">
+        <div class="flex items-center justify-between mb-4 card-header">
+          <h2 class="text-lg font-semibold text-white">📌 Insumos usados en este producto</h2>
+          <button onclick="agregarUso()" class="btn-primary px-4 py-2 rounded-lg text-sm font-semibold">➕ Agregar insumo</button>
+        </div>
+        <div id="listaUsos" class="space-y-2"></div>
+      </div>
+
+      <div class="card p-6 mb-6">
+        <h2 class="text-lg font-semibold text-white mb-4 card-header">💰 Resultados</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div class="metric-card p-4 rounded-xl">
+            <p class="text-xs text-gray-400 uppercase">Cortes por metro</p>
+            <p class="metric-value text-blue-400" id="cortesPorMetro">0</p>
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div><label class="block text-sm font-medium text-gray-700 mb-1">Largo corte (cm)</label><input type="number" id="largoCorte" value="35" class="w-full p-2 border rounded-lg"></div>
-            <div><label class="block text-sm font-medium text-gray-700 mb-1">Ancho corte (cm)</label><input type="number" id="anchoCorte" value="35" class="w-full p-2 border rounded-lg"></div>
+          <div class="metric-card p-4 rounded-xl">
+            <p class="text-xs text-gray-400 uppercase">Costo tela/unidad</p>
+            <p class="metric-value text-blue-400" id="costoTelaUnidad">$0</p>
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div><label class="block text-sm font-medium text-gray-700 mb-1">Tiempo (min)</label><input type="number" id="tiempoMinutos" value="22" class="w-full p-2 border rounded-lg"></div>
-            <div><label class="block text-sm font-medium text-gray-700 mb-1">Cantidad</label><input type="number" id="cantidad" value="10" min="1" class="w-full p-2 border rounded-lg"></div>
-          </div>
-          <div class="border-t pt-2">
-            <div class="flex items-center justify-between mb-2"><h3 class="font-semibold text-gray-700 text-sm">📌 Insumos usados:</h3><button onclick="agregarUso()" class="text-xs bg-pink-600 text-white px-3 py-1 rounded">➕</button></div>
-            <div id="listaUsos" class="space-y-2"></div>
+          <div class="metric-card p-4 rounded-xl">
+            <p class="text-xs text-gray-400 uppercase">Mano de obra</p>
+            <p class="metric-value text-blue-400" id="costoManoObra">$0</p>
           </div>
         </div>
-      </div>
-    </div>
+        
+        <div class="bg-dark-700 p-4 rounded-xl mb-6">
+          <h3 class="font-semibold text-white mb-3">📊 Desglose por unidad:</h3>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between"><span class="text-gray-400">Tela:</span><span class="font-medium" id="detalleTela">$0</span></div>
+            <div id="detalleMateriales"></div>
+            <div class="flex justify-between"><span class="text-gray-400">Mano de obra:</span><span class="font-medium" id="detalleMO">$0</span></div>
+            <div class="flex justify-between border-t border-dark-600 pt-2 mt-2 font-bold text-lg">
+              <span class="text-white">COSTO TOTAL:</span>
+              <span class="text-white" id="costoTotalUnidad">$0</span>
+            </div>
+          </div>
+        </div>
 
-    <div class="mt-6 bg-white p-6 rounded-2xl shadow-lg border border-amber-100">
-      <h2 class="text-xl font-bold text-amber-800 mb-4 border-b pb-2">💰 Resultados</h2>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <div class="bg-blue-50 p-4 rounded-xl border"><p class="text-sm text-blue-700">Cortes por metro</p><p class="text-2xl font-bold text-blue-900" id="cortesPorMetro">0</p></div>
-        <div class="bg-blue-50 p-4 rounded-xl border"><p class="text-sm text-blue-700">Costo tela/unidad</p><p class="text-2xl font-bold text-blue-900" id="costoTelaUnidad">$0</p></div>
-        <div class="bg-blue-50 p-4 rounded-xl border"><p class="text-sm text-blue-700">Mano de obra/unidad</p><p class="text-2xl font-bold text-blue-900" id="costoManoObra">$0</p></div>
-      </div>
-      <div class="bg-gray-50 p-4 rounded-xl mb-6">
-        <h3 class="font-semibold text-gray-800 mb-2">📊 Desglose por unidad:</h3>
-        <div class="space-y-1 text-sm">
-          <div class="flex justify-between"><span class="text-gray-600">Tela:</span><span class="font-medium" id="detalleTela">$0</span></div>
-          <div id="detalleMateriales"></div>
-          <div class="flex justify-between"><span class="text-gray-600">Mano de obra:</span><span class="font-medium" id="detalleMO">$0</span></div>
-          <div class="flex justify-between border-t pt-1 font-bold text-lg"><span>COSTO TOTAL:</span><span id="costoTotalUnidad">$0</span></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <div class="bg-gradient-to-br from-pink-900/30 to-pink-900/10 p-5 rounded-xl border-2 border-pink-700">
+            <p class="text-sm text-pink-300 font-semibold mb-1">💝 PRECIO MINORISTA (unidad)</p>
+            <p class="text-3xl font-bold text-pink-200" id="precioMinorista">$0</p>
+            <p class="text-xs text-pink-400 mt-2" id="totalMinorista"></p>
+          </div>
+          <div class="bg-gradient-to-br from-purple-900/30 to-purple-900/10 p-5 rounded-xl border-2 border-purple-700">
+            <p class="text-sm text-purple-300 font-semibold mb-1">📦 PRECIO MAYORISTA (unidad)</p>
+            <p class="text-3xl font-bold text-purple-200" id="precioMayorista">$0</p>
+            <p class="text-xs text-purple-400 mt-2" id="totalMayorista"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <button onclick="copiarWhatsApp()" class="btn-success py-3 rounded-lg font-semibold">📱 Copiar WhatsApp</button>
+          <button onclick="guardarProductoLocal()" class="btn-primary py-3 rounded-lg font-semibold">💾 Guardar Producto</button>
+          <button onclick="crearPresupuestoRapido()" class="bg-yellow-600 hover:bg-yellow-700 text-white py-3 rounded-lg font-semibold">📋 Crear Presupuesto</button>
         </div>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        <div class="bg-gradient-to-br from-pink-100 to-pink-200 p-5 rounded-xl border-2 border-pink-400"><p class="text-sm text-pink-800 font-semibold">💝 MINORISTA (unidad)</p><p class="text-3xl font-bold text-pink-900" id="precioMinorista">$0</p><p class="text-xs text-pink-700 mt-1" id="totalMinorista"></p></div>
-        <div class="bg-gradient-to-br from-purple-100 to-purple-200 p-5 rounded-xl border-2 border-purple-400"><p class="text-sm text-purple-800 font-semibold">📦 MAYORISTA (unidad)</p><p class="text-3xl font-bold text-purple-900" id="precioMayorista">$0</p><p class="text-xs text-purple-700 mt-1" id="totalMayorista"></p></div>
+    </section>
+
+    <!-- PRODUCTOS -->
+    <section id="tab-productos" class="tab-content hidden">
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-white mb-2">Productos</h1>
+          <p class="text-gray-400">Tus productos guardados</p>
+        </div>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <button onclick="copiarWhatsApp()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl">📱 Copiar WhatsApp</button>
-        <button onclick="guardarProductoLocal()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl">💾 Guardar Producto</button>
-        <button onclick="crearPresupuestoRapido()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 rounded-xl">📋 Crear Presupuesto</button>
+      <div class="card p-6">
+        <div id="listaProductos" class="space-y-2"></div>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- TAB PRODUCTOS -->
-  <div id="tab-productos" class="tab-content hidden">
-    <div class="bg-white p-6 rounded-2xl shadow-lg border border-green-100">
-      <h2 class="text-xl font-bold text-green-800 mb-4 border-b pb-2">📦 Productos Guardados</h2>
-      <div id="listaProductos" class="space-y-2"></div>
-    </div>
-  </div>
-
-  <!-- TAB CLIENTES -->
-  <div id="tab-clientes" class="tab-content hidden">
-    <div class="bg-white p-6 rounded-2xl shadow-lg border border-blue-100">
-      <div class="flex items-center justify-between mb-4 border-b pb-2">
-        <h2 class="text-xl font-bold text-blue-800">👥 Clientes</h2>
-        <button onclick="nuevoCliente()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">➕ Agregar</button>
+    <!-- CLIENTES -->
+    <section id="tab-clientes" class="tab-content hidden">
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-white mb-2">Clientes</h1>
+          <p class="text-gray-400">Base de clientes</p>
+        </div>
+        <button onclick="nuevoCliente()" class="btn-primary px-4 py-2 rounded-lg font-semibold">➕ Nuevo cliente</button>
       </div>
-      <div id="listaClientes" class="space-y-2"></div>
-    </div>
-  </div>
-
-  <!-- TAB PRESUPUESTOS -->
-  <div id="tab-presupuestos" class="tab-content hidden">
-    <div class="bg-white p-6 rounded-2xl shadow-lg border border-amber-100">
-      <div class="flex items-center justify-between mb-4 border-b pb-2">
-        <h2 class="text-xl font-bold text-amber-800">📋 Presupuestos</h2>
-        <button onclick="nuevoPresupuesto()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">➕ Nuevo</button>
+      <div class="card p-6">
+        <div id="listaClientes" class="space-y-2"></div>
       </div>
-      <div id="listaPresupuestos" class="space-y-3"></div>
-    </div>
-  </div>
+    </section>
 
-  <!-- TAB FINANZAS -->
-  <div id="tab-finanzas" class="tab-content hidden">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-      <div class="bg-white p-6 rounded-2xl shadow-lg border border-green-200"><p class="text-sm text-gray-600">Ventas totales</p><p class="text-3xl font-bold text-green-700" id="finVentas">$0</p></div>
-      <div class="bg-white p-6 rounded-2xl shadow-lg border border-blue-200"><p class="text-sm text-gray-600">Ganancia neta</p><p class="text-3xl font-bold text-blue-700" id="finGanancia">$0</p></div>
-      <div class="bg-white p-6 rounded-2xl shadow-lg border border-purple-200"><p class="text-sm text-gray-600">Presup. pendientes</p><p class="text-3xl font-bold text-purple-700" id="finPendientes">0</p></div>
-    </div>
-    <div class="bg-white p-6 rounded-2xl shadow-lg border border-pink-100">
-      <h2 class="text-xl font-bold text-pink-800 mb-4 border-b pb-2">🏆 Productos más rentables</h2>
-      <div id="finRanking" class="space-y-2"></div>
-    </div>
-  </div>
+    <!-- PRESUPUESTOS -->
+    <section id="tab-presupuestos" class="tab-content hidden">
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-white mb-2">Presupuestos</h1>
+          <p class="text-gray-400">Seguimiento de ventas</p>
+        </div>
+        <button onclick="nuevoPresupuesto()" class="btn-primary px-4 py-2 rounded-lg font-semibold">➕ Nuevo</button>
+      </div>
+      <div class="card p-6">
+        <div id="listaPresupuestos" class="space-y-3"></div>
+      </div>
+    </section>
 
-  <footer class="mt-8 text-center text-sm text-gray-500"><p>© 2026 Mhoa · Costura y decoración</p></footer>
+    <!-- FINANZAS -->
+    <section id="tab-finanzas" class="tab-content hidden">
+      <div class="mb-6">
+        <h1 class="text-3xl font-bold text-white mb-2">Caja y Finanzas</h1>
+        <p class="text-gray-400">Control del dinero del emprendimiento</p>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="metric-card p-5 rounded-xl">
+          <p class="text-xs text-gray-400 uppercase mb-2">Ventas totales</p>
+          <p class="metric-value text-green-400" id="finVentas">$0</p>
+        </div>
+        <div class="metric-card p-5 rounded-xl">
+          <p class="text-xs text-gray-400 uppercase mb-2">Ganancia neta</p>
+          <p class="metric-value text-blue-400" id="finGanancia">$0</p>
+        </div>
+        <div class="metric-card p-5 rounded-xl">
+          <p class="text-xs text-gray-400 uppercase mb-2">Presup. pendientes</p>
+          <p class="metric-value text-yellow-400" id="finPendientes">0</p>
+        </div>
+        <div class="metric-card p-5 rounded-xl">
+          <p class="text-xs text-gray-400 uppercase mb-2">Margen promedio</p>
+          <p class="metric-value text-purple-400" id="finMargen">0%</p>
+        </div>
+      </div>
+
+      <div class="card p-6 mb-6">
+        <h3 class="font-semibold text-white mb-4">🏆 Ranking de productos</h3>
+        <div id="finRanking" class="space-y-2"></div>
+      </div>
+
+      <div class="card p-6">
+        <h3 class="font-semibold text-white mb-4">📋 Historial de ventas</h3>
+        <div id="finHistorial" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- INSUMOS -->
+    <section id="tab-insumos" class="tab-content hidden">
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-white mb-2">Insumos</h1>
+          <p class="text-gray-400">Materiales configurables del emprendimiento</p>
+        </div>
+        <button onclick="nuevoMaterial()" class="btn-primary px-4 py-2 rounded-lg font-semibold">➕ Agregar insumo</button>
+      </div>
+      <div class="card p-6">
+        <div id="listaMateriales" class="space-y-2"></div>
+      </div>
+    </section>
+
+  </main>
 </div>
 
 <script>
@@ -160,19 +393,20 @@ let clientes = JSON.parse(localStorage.getItem('mhoa-clientes') || '[]');
 let presupuestos = JSON.parse(localStorage.getItem('mhoa-presupuestos') || '[]');
 let ventas = JSON.parse(localStorage.getItem('mhoa-ventas') || '[]');
 let usos = [];
+let calc = {};
 
 // NAVEGACIÓN
-document.querySelectorAll('.tab-btn').forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('tab-active'));
-    document.querySelectorAll('.tab-content').forEach(x => x.classList.add('hidden'));
-    b.classList.add('tab-active');
-    document.getElementById('tab-' + b.dataset.tab).classList.remove('hidden');
-    if (b.dataset.tab === 'finanzas') renderFinanzas();
-  };
-});
+function switchTab(tab) {
+  document.querySelectorAll('.sidebar-item').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(x => x.classList.add('hidden'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  document.getElementById('tab-' + tab).classList.remove('hidden');
+  if (tab === 'dashboard') renderDashboard();
+  if (tab === 'finanzas') renderFinanzas();
+}
+document.querySelectorAll('.sidebar-item').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 
-// MATERIALES
+// INSUMOS
 function nuevoMaterial() {
   materiales.push({ id: Date.now().toString(), nombre: 'Nuevo insumo', precio: 0, unidad: 'unidades' });
   localStorage.setItem('mhoa-materiales', JSON.stringify(materiales));
@@ -189,13 +423,13 @@ function eliminarMaterial(id) {
 }
 function renderMateriales() {
   const c = document.getElementById('listaMateriales');
-  c.innerHTML = materiales.length === 0 ? '<p class="text-gray-400 text-sm italic">Sin insumos. Agregá el primero.</p>' :
-    materiales.map(x => `<div class="flex gap-2 items-center bg-gray-50 p-2 rounded">
-      <input type="text" value="${x.nombre}" onchange="cambiarMaterial('${x.id}','nombre',this.value)" class="flex-1 p-1 border rounded text-sm">
-      <input type="number" value="${x.precio}" onchange="cambiarMaterial('${x.id}','precio',this.value)" class="w-24 p-1 border rounded text-sm">
-      <select onchange="cambiarMaterial('${x.id}','unidad',this.value)" class="w-28 p-1 border rounded text-sm bg-white">
+  c.innerHTML = materiales.length === 0 ? '<p class="text-gray-500 text-sm italic">Sin insumos. Agregá el primero.</p>' :
+    materiales.map(x => `<div class="flex gap-2 items-center bg-dark-700 p-3 rounded-lg">
+      <input type="text" value="${x.nombre}" onchange="cambiarMaterial('${x.id}','nombre',this.value)" class="flex-1 p-2 rounded text-sm">
+      <input type="number" value="${x.precio}" onchange="cambiarMaterial('${x.id}','precio',this.value)" class="w-28 p-2 rounded text-sm" placeholder="$">
+      <select onchange="cambiarMaterial('${x.id}','unidad',this.value)" class="w-32 p-2 rounded text-sm bg-dark-700">
         ${['unidades','ml','cajas','metros'].map(u => `<option value="${u}" ${x.unidad===u?'selected':''}>${u}</option>`).join('')}
-      </select><button onclick="eliminarMaterial('${x.id}')" class="text-red-500">🗑️</button></div>`).join('');
+      </select><button onclick="eliminarMaterial('${x.id}')" class="text-red-400 hover:text-red-300 px-2">🗑️</button></div>`).join('');
 }
 
 // USOS
@@ -204,16 +438,15 @@ function cambiarUso(i, campo, val) { usos[i][campo] = campo === 'cantidad' ? Num
 function eliminarUso(i) { usos.splice(i, 1); renderUsos(); calcular(); }
 function renderUsos() {
   const c = document.getElementById('listaUsos');
-  c.innerHTML = usos.length === 0 ? '<p class="text-gray-400 text-xs italic">Sin insumos asignados.</p>' :
-    usos.map((u, i) => `<div class="flex gap-2 items-center bg-white p-1 rounded border">
-      <select onchange="cambiarUso(${i},'materialId',this.value)" class="flex-1 p-1 border rounded text-sm bg-white">
-        <option value="">Elegir...</option>${materiales.map(m => `<option value="${m.id}" ${u.materialId===m.id?'selected':''}>${m.nombre} (${fmt(m.precio)})</option>`).join('')}
-      </select><input type="number" value="${u.cantidad}" onchange="cambiarUso(${i},'cantidad',this.value)" class="w-16 p-1 border rounded text-sm" min="0">
-      <button onclick="eliminarUso(${i})" class="text-red-500">🗑️</button></div>`).join('');
+  c.innerHTML = usos.length === 0 ? '<p class="text-gray-500 text-xs italic">Sin insumos asignados a este producto.</p>' :
+    usos.map((u, i) => `<div class="flex gap-2 items-center bg-dark-700 p-2 rounded-lg">
+      <select onchange="cambiarUso(${i},'materialId',this.value)" class="flex-1 p-2 rounded text-sm bg-dark-700">
+        <option value="">Elegir insumo...</option>${materiales.map(m => `<option value="${m.id}" ${u.materialId===m.id?'selected':''}>${m.nombre} (${fmt(m.precio)})</option>`).join('')}
+      </select><input type="number" value="${u.cantidad}" onchange="cambiarUso(${i},'cantidad',this.value)" class="w-20 p-2 rounded text-sm" min="0">
+      <button onclick="eliminarUso(${i})" class="text-red-400 hover:text-red-300 px-2">🗑️</button></div>`).join('');
 }
 
 // CÁLCULO
-let calc = {};
 function calcular() {
   const vH = +document.getElementById('valorHora').value || 0;
   const mMin = +document.getElementById('margenMinorista').value || 0;
@@ -237,7 +470,7 @@ function calcular() {
   let costoIns = 0, html = '';
   usos.forEach(u => {
     const m = materiales.find(x => x.id === u.materialId);
-    if (m) { const c = m.precio * u.cantidad; costoIns += c; html += `<div class="flex justify-between"><span class="text-gray-600">${u.cantidad} ${m.unidad} ${m.nombre}:</span><span class="font-medium">${fmt(c)}</span></div>`; }
+    if (m) { const c = m.precio * u.cantidad; costoIns += c; html += `<div class="flex justify-between"><span class="text-gray-400">${u.cantidad} ${m.unidad} ${m.nombre}:</span><span class="font-medium">${fmt(c)}</span></div>`; }
   });
   document.getElementById('detalleMateriales').innerHTML = html;
   
@@ -258,7 +491,7 @@ function calcular() {
   document.getElementById('totalMayorista').textContent = `Total x${cant}: ${fmt(pMay * cant)}`;
 }
 
-// GUARDAR PRODUCTO
+// PRODUCTOS
 function guardarProductoLocal() {
   const p = {
     id: Date.now().toString(),
@@ -280,10 +513,16 @@ function guardarProductoLocal() {
 }
 function renderProductos() {
   const c = document.getElementById('listaProductos');
-  c.innerHTML = productos.length === 0 ? '<p class="text-gray-400 text-sm italic">Sin productos.</p>' :
-    productos.map(p => `<div class="bg-gray-50 p-3 rounded-lg border flex items-center justify-between">
-      <div><p class="font-semibold">${p.nombre}</p><p class="text-xs text-gray-600">Costo ${fmt(p.costo_total)} | Min ${fmt(p.precio_minorista)} | May ${fmt(p.precio_mayorista)}</p></div>
-      <div class="flex gap-2"><button onclick="cargarProducto('${p.id}')" class="text-blue-600 text-sm">Cargar</button><button onclick="eliminarProducto('${p.id}')" class="text-red-500">🗑️</button></div></div>`).join('');
+  c.innerHTML = productos.length === 0 ? '<p class="text-gray-500 text-sm italic">Sin productos guardados.</p>' :
+    productos.map(p => `<div class="bg-dark-700 p-4 rounded-lg border border-dark-600 flex items-center justify-between">
+      <div>
+        <p class="font-semibold text-white">${p.nombre}</p>
+        <p class="text-xs text-gray-400">Costo ${fmt(p.costo_total)} · Min ${fmt(p.precio_minorista)} · May ${fmt(p.precio_mayorista)}</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="cargarProducto('${p.id}')" class="btn-ghost px-3 py-1 rounded text-sm">Cargar</button>
+        <button onclick="eliminarProducto('${p.id}')" class="text-red-400 hover:text-red-300 px-2">🗑️</button>
+      </div></div>`).join('');
 }
 function cargarProducto(id) {
   const p = productos.find(x => x.id === id);
@@ -296,7 +535,7 @@ function cargarProducto(id) {
   document.getElementById('tiempoMinutos').value = p.tiempo_min;
   usos = (p.usos || []).map(u => ({ materialId: u.materialId, cantidad: u.cantidad }));
   renderUsos(); calcular();
-  document.querySelector('[data-tab=cotizar]').click();
+  switchTab('cotizar');
 }
 function eliminarProducto(id) {
   productos = productos.filter(x => x.id !== id);
@@ -321,10 +560,10 @@ function eliminarCliente(id) {
 }
 function renderClientes() {
   const c = document.getElementById('listaClientes');
-  c.innerHTML = clientes.length === 0 ? '<p class="text-gray-400 text-sm italic">Sin clientes.</p>' :
-    clientes.map(cl => `<div class="bg-gray-50 p-3 rounded-lg border flex items-center justify-between">
-      <div><p class="font-semibold">${cl.nombre}</p><p class="text-xs text-gray-600">${cl.telefono || ''} · ${cl.tipo}</p></div>
-      <button onclick="eliminarCliente('${cl.id}')" class="text-red-500">🗑️</button></div>`).join('');
+  c.innerHTML = clientes.length === 0 ? '<p class="text-gray-500 text-sm italic">Sin clientes.</p>' :
+    clientes.map(cl => `<div class="bg-dark-700 p-4 rounded-lg border border-dark-600 flex items-center justify-between">
+      <div><p class="font-semibold text-white">${cl.nombre}</p><p class="text-xs text-gray-400">${cl.telefono || 'Sin teléfono'} · ${cl.tipo}</p></div>
+      <button onclick="eliminarCliente('${cl.id}')" class="text-red-400 hover:text-red-300">🗑️</button></div>`).join('');
 }
 
 // PRESUPUESTOS
@@ -386,15 +625,22 @@ function eliminarPresupuesto(id) {
 }
 function renderPresupuestos() {
   const c = document.getElementById('listaPresupuestos');
-  c.innerHTML = presupuestos.length === 0 ? '<p class="text-gray-400 text-sm italic">Sin presupuestos.</p>' :
-    presupuestos.map(pr => `<div class="bg-gray-50 p-3 rounded-lg border">
+  c.innerHTML = presupuestos.length === 0 ? '<p class="text-gray-500 text-sm italic">Sin presupuestos.</p>' :
+    presupuestos.map(pr => `<div class="bg-dark-700 p-4 rounded-lg border border-dark-600">
       <div class="flex items-center justify-between">
-        <div><p class="font-semibold">${pr.nombre_cliente || 'Cliente'}</p><p class="text-xs text-gray-600">${pr.fecha} · ${pr.estado}</p></div>
-        <div class="text-right"><p class="font-bold">${fmt(pr.total)}</p>
-        <div class="flex gap-2 mt-1">
-          ${pr.estado === 'pendiente' ? `<button onclick="marcarAbonado('${pr.id}')" class="text-green-600 text-xs font-semibold">✓ Abonar</button>` : ''}
-          <button onclick="eliminarPresupuesto('${pr.id}')" class="text-red-500 text-xs">🗑️</button>
-        </div></div></div></div>`).join('');
+        <div>
+          <p class="font-semibold text-white">${pr.nombre_cliente || 'Cliente'}</p>
+          <p class="text-xs text-gray-400">${pr.fecha} · <span class="badge ${pr.estado==='pendiente'?'badge-pending':'badge-paid'}">${pr.estado}</span></p>
+        </div>
+        <div class="text-right">
+          <p class="font-bold text-white text-lg">${fmt(pr.total)}</p>
+          <div class="flex gap-2 mt-1 justify-end">
+            ${pr.estado === 'pendiente' ? `<button onclick="marcarAbonado('${pr.id}')" class="btn-success px-3 py-1 rounded text-xs font-semibold">✓ Abonar</button>` : ''}
+            <button onclick="eliminarPresupuesto('${pr.id}')" class="text-red-400 hover:text-red-300 text-xs">🗑️</button>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
 }
 
 // FINANZAS
@@ -402,9 +648,12 @@ function renderFinanzas() {
   const totVentas = ventas.reduce((s, v) => s + (v.total_venta || 0), 0);
   const totGan = ventas.reduce((s, v) => s + (v.ganancia || 0), 0);
   const pend = presupuestos.filter(p => p.estado === 'pendiente').length;
+  const margen = totVentas > 0 ? Math.round((totGan / totVentas) * 100) : 0;
+  
   document.getElementById('finVentas').textContent = fmt(totVentas);
   document.getElementById('finGanancia').textContent = fmt(totGan);
   document.getElementById('finPendientes').textContent = pend;
+  document.getElementById('finMargen').textContent = margen + '%';
   
   const map = {};
   presupuestos.forEach(pr => (pr.items || []).forEach(it => {
@@ -414,8 +663,42 @@ function renderFinanzas() {
     map[k].gan += (it.precio_unitario - (it.costo_unitario || 0)) * (it.cantidad || 1);
   }));
   const arr = Object.entries(map).sort((a, b) => b[1].gan - a[1].gan);
-  document.getElementById('finRanking').innerHTML = arr.length === 0 ? '<p class="text-gray-400 text-sm italic">Sin datos todavía.</p>' :
-    arr.map(([n, d], i) => `<div class="flex items-center justify-between bg-gray-50 p-2 rounded"><span class="font-medium">${i + 1}. ${n}</span><span class="text-green-700 font-semibold">${fmt(d.gan)} ganancia</span></div>`).join('');
+  document.getElementById('finRanking').innerHTML = arr.length === 0 ? '<p class="text-gray-500 text-sm italic">Sin datos todavía.</p>' :
+    arr.map(([n, d], i) => `<div class="flex items-center justify-between bg-dark-700 p-3 rounded-lg border border-dark-600">
+      <span class="font-medium text-white">${i + 1}. ${n}</span>
+      <div class="text-right"><p class="text-green-400 font-semibold">${fmt(d.gan)}</p><p class="text-xs text-gray-400">ganancia</p></div>
+    </div>`).join('');
+  
+  document.getElementById('finHistorial').innerHTML = ventas.length === 0 ? '<p class="text-gray-500 text-sm italic">Sin ventas registradas.</p>' :
+    ventas.slice().reverse().map(v => `<div class="flex items-center justify-between bg-dark-700 p-3 rounded-lg border border-dark-600">
+      <div><p class="font-medium text-white">${v.fecha}</p><p class="text-xs text-gray-400">Venta</p></div>
+      <div class="text-right"><p class="text-green-400 font-semibold">${fmt(v.total_venta)}</p><p class="text-xs text-gray-400">Ganancia: ${fmt(v.ganancia)}</p></div>
+    </div>`).join('');
+}
+
+// DASHBOARD
+function renderDashboard() {
+  const totVentas = ventas.reduce((s, v) => s + (v.total_venta || 0), 0);
+  const totGan = ventas.reduce((s, v) => s + (v.ganancia || 0), 0);
+  const pend = presupuestos.filter(p => p.estado === 'pendiente').length;
+  
+  document.getElementById('dashVentas').textContent = fmt(totVentas);
+  document.getElementById('dashGanancia').textContent = fmt(totGan);
+  document.getElementById('dashPendientes').textContent = pend;
+  document.getElementById('dashProductos').textContent = productos.length;
+  
+  const map = {};
+  presupuestos.forEach(pr => (pr.items || []).forEach(it => {
+    const k = it.producto_nombre || 'Otro';
+    map[k] = map[k] || { gan: 0 };
+    map[k].gan += (it.precio_unitario - (it.costo_unitario || 0)) * (it.cantidad || 1);
+  }));
+  const arr = Object.entries(map).sort((a, b) => b[1].gan - a[1].gan);
+  document.getElementById('dashRanking').innerHTML = arr.length === 0 ? '<p class="text-gray-500 text-sm italic">Sin datos todavía.</p>' :
+    arr.slice(0, 5).map(([n, d], i) => `<div class="flex items-center justify-between bg-dark-700 p-3 rounded-lg">
+      <span class="text-white">${i + 1}. ${n}</span>
+      <span class="text-green-400 font-semibold">${fmt(d.gan)}</span>
+    </div>`).join('');
 }
 
 // WHATSAPP
@@ -425,7 +708,7 @@ function copiarWhatsApp() {
   alert('¡Copiado!');
 }
 
-// INICIALIZAR
+// INIT
 document.querySelectorAll('input,select').forEach(el => el.addEventListener('input', calcular));
 renderMateriales();
 renderProductos();
@@ -433,6 +716,7 @@ renderClientes();
 renderPresupuestos();
 renderUsos();
 calcular();
+renderDashboard();
 </script>
 </body>
 </html>
